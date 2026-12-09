@@ -19,6 +19,21 @@
         .indigo-purple-gradient {
             background: linear-gradient(125deg, #5b4cf5 0%, #7c4dff 55%, #9353ff 100%);
         }
+        .pet-box svg {
+            width: 168px;
+            height: 168px;
+            margin: 0 auto;
+            transition: transform 0.4s;
+        }
+        .pet-box.bounce svg {
+            animation: petBounce 0.6s;
+        }
+        @keyframes petBounce {
+            40% { transform: translateY(-14px) scale(1.04); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .pet-box.bounce svg { animation: none; }
+        }
     </style>
 </head>
 <body class="bg-[#f6f7fb] text-slate-800">
@@ -26,7 +41,7 @@
     <div class="flex h-screen overflow-hidden">
         
         <!-- 사이드바 네비게이션 -->
-        <aside class="w-72 bg-white border-r border-indigo-100 flex flex-col shadow-xs">
+        <aside class="w-72 bg-white border-r border-indigo-100 flex flex-col shadow-xs shrink-0">
             <div class="p-6 border-b border-indigo-50 flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-[#5b4cf5] flex items-center justify-center text-white font-black text-xl shadow-md shadow-indigo-600/20">🌿</div>
                 <div>
@@ -61,6 +76,9 @@
                 </button>
                 <button onclick="switchTab('weather', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-600 hover:bg-indigo-50 font-semibold transition">
                     <span>🌤️</span> 날씨 연동 AM/PM 루틴
+                </button>
+                <button onclick="switchTab('growth', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-600 hover:bg-indigo-50 font-semibold transition">
+                    <span>💸</span> 잠든 돈 · 피부 키우기 <span class="ml-auto bg-purple-100 text-[#5b4cf5] text-xs px-2 py-0.5 rounded-full font-bold">NEW</span>
                 </button>
                 <button onclick="switchTab('chat', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-600 hover:bg-indigo-50 font-semibold transition">
                     <span>💬</span> AI 피부 챗봇 문의 <span class="ml-auto bg-indigo-100 text-[#5b4cf5] text-xs px-2 py-0.5 rounded-full font-bold">NEW</span>
@@ -399,7 +417,104 @@
                     </div>
                 </div>
 
-                <!-- [탭 6] AI 피부 챗봇 문의 -->
+                <!-- [탭 6] 잠든 돈 & 피부 키우기 (skinclash-features_2 통합) -->
+                <div id="tab-growth" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                        <!-- 화장대 속 잠든 돈 -->
+                        <div class="xl:col-span-6 bg-white rounded-3xl border border-indigo-100 shadow-xs p-6 space-y-4" aria-labelledby="t1">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <h3 id="t1" class="text-lg font-extrabold text-slate-900">💸 화장대 속 잠든 돈</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">30일 넘게 쓰지 않은 제품을 &lsquo;잠든 제품&rsquo;으로 계산해요. 오늘 쓴 제품을 체크하면 잠에서 깨어나요.</p>
+                                </div>
+                                <button id="shareBtn" type="button" class="shrink-0 bg-indigo-50 hover:bg-indigo-100 text-[#5b4cf5] text-xs font-bold px-3.5 py-2 rounded-xl border border-indigo-200 transition">
+                                    리포트 문구 복사
+                                </button>
+                            </div>
+
+                            <div class="rounded-2xl bg-[#1F2A44] text-white p-5 space-y-1">
+                                <p class="text-xs text-indigo-200 font-semibold">지금 화장대에서 잠자고 있는 금액</p>
+                                <div id="sleepSum" class="text-3xl sm:text-4xl font-black tracking-tight text-amber-300">0원</div>
+                                <p id="sleepSub" class="text-xs text-slate-300"></p>
+                            </div>
+
+                            <ul id="invList" class="divide-y divide-slate-100"></ul>
+
+                            <form id="addForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2">
+                                <input id="fName" placeholder="제품명" required aria-label="제품명" class="sm:col-span-5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-[#5b4cf5]">
+                                <select id="fTag" aria-label="주요 성분" class="sm:col-span-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#5b4cf5]">
+                                    <option value="none">일반 제품</option>
+                                    <option value="retinol">레티놀</option>
+                                    <option value="vitc">비타민C</option>
+                                    <option value="acid">AHA/BHA</option>
+                                </select>
+                                <input id="fPrice" type="number" min="0" step="1000" placeholder="가격(원)" required aria-label="가격" class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-[#5b4cf5]">
+                                <button type="submit" class="sm:col-span-2 bg-[#5b4cf5] hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-xl transition">
+                                    추가
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- 피부 키우기 -->
+                        <div class="xl:col-span-6 bg-white rounded-3xl border border-indigo-100 shadow-xs p-6 space-y-4" aria-labelledby="t2">
+                            <div>
+                                <h3 id="t2" class="text-lg font-extrabold text-slate-900">🌱 피부 키우기</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">오늘 쓴 제품을 체크하면 점수가 올라요. 성분 충돌 조합을 쓰면 캐릭터가 힘들어해요.</p>
+                            </div>
+
+                            <div id="petBox" class="pet-box rounded-2xl bg-gradient-to-b from-indigo-50/90 to-purple-50/90 border border-indigo-100 p-5 text-center space-y-1">
+                                <svg viewBox="0 0 200 200" role="img" aria-label="피부 캐릭터">
+                                    <g id="petSvg"></g>
+                                </svg>
+                                <div id="petLv" class="text-lg font-black text-slate-900 mt-1"></div>
+                                <div id="petMsg" class="text-xs text-slate-600 min-h-[18px]"></div>
+                                <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-indigo-100 mt-2">
+                                    <i id="petBar" class="block h-full w-0 transition-all duration-500"></i>
+                                </div>
+                                <p id="petScore" class="text-[11px] font-bold text-slate-500 pt-0.5"></p>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <p class="text-xs font-extrabold text-slate-800">오늘 쓴 제품</p>
+                                <div id="chips" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+
+                            <div id="conflict" role="alert" hidden class="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-bold text-rose-700"></div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <button id="doneBtn" type="button" class="bg-[#5b4cf5] hover:bg-indigo-700 disabled:bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                                    오늘 루틴 완료하기
+                                </button>
+                                <div class="flex items-center gap-1.5">
+                                    <button id="nextDay" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition">
+                                        다음 날로 넘기기 (데모용)
+                                    </button>
+                                    <button id="reset" type="button" class="bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold px-3 py-2 rounded-xl transition">
+                                        초기화
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="rounded-xl bg-indigo-50/60 border border-indigo-100 p-3 text-center">
+                                    <b id="streak" class="block text-xl font-black text-[#5b4cf5]">0</b>
+                                    <span class="text-[11px] text-slate-500">연속 일수</span>
+                                </div>
+                                <div class="rounded-xl bg-indigo-50/60 border border-indigo-100 p-3 text-center">
+                                    <b id="days" class="block text-xl font-black text-slate-900">0</b>
+                                    <span class="text-[11px] text-slate-500">총 기록 일수</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <p class="text-xs font-extrabold text-slate-800">뱃지</p>
+                                <div id="badges" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- [탭 7] AI 피부 챗봇 문의 -->
                 <div id="tab-chat" class="tab-content hidden space-y-6">
                     <div class="bg-white rounded-3xl border border-indigo-100 shadow-xs p-6 space-y-4">
                         <div class="flex items-center justify-between border-b border-indigo-50 pb-3">
@@ -445,6 +560,9 @@
             </div>
         </main>
     </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" role="status" class="fixed left-1/2 bottom-6 -translate-x-1/2 bg-[#1F2A44] text-white px-5 py-2.5 rounded-full text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
 
     <!-- 로그인 모달창 -->
     <div id="login-modal" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
@@ -504,7 +622,7 @@
         </div>
     </div>
 
-    <!-- 스크립트 -->
+    <!-- 대시보드 & 날씨 스크립트 -->
     <script>
         function openLoginModal() {
             const m = document.getElementById('login-modal');
@@ -581,6 +699,7 @@
                 'conflict': '성분 교차 진단 리포트',
                 'expiry': '유통기한 및 산화 트래커',
                 'weather': '날씨 연동 AM/PM 루틴',
+                'growth': '잠든 돈 · 피부 키우기',
                 'chat': 'AI 피부 챗봇 문의'
             };
             document.getElementById('header-title').innerText = titles[tabId];
@@ -654,5 +773,257 @@
             if (canvas.style.display === 'block') resizeCanvas();
         });
     </script>
+
+    <!-- 잠든 돈 & 피부 키우기 스크립트 -->
+    <script>
+        (function () {
+            const KEY = 'skinclash_v1', SLEEP_DAYS = 30;
+            const TAGNAME = { none: '일반', retinol: '레티놀', vitc: '비타민C', acid: 'AHA/BHA' };
+            const CONFLICTS = [
+                ['retinol', 'acid', '레티놀 + AHA/BHA'],
+                ['retinol', 'vitc', '레티놀 + 비타민C'],
+                ['acid', 'vitc', 'AHA/BHA + 비타민C']
+            ];
+            const demo = () => ({
+                products: [
+                    { id: 1, name: '수분 토너', tag: 'none', price: 18000, idle: 1 },
+                    { id: 2, name: '비타민C 세럼', tag: 'vitc', price: 32000, idle: 2 },
+                    { id: 3, name: '레티놀 크림', tag: 'retinol', price: 45000, idle: 3 },
+                    { id: 4, name: '고함량 필링 세럼', tag: 'acid', price: 29000, idle: 48 },
+                    { id: 5, name: '립 틴트 3종 세트', tag: 'none', price: 36000, idle: 75 },
+                    { id: 6, name: '클렌징 밤', tag: 'none', price: 22000, idle: 41 }
+                ],
+                today: [],
+                streak: 5,
+                days: 12,
+                lastDone: false,
+                hadConflictEver: false,
+                nextId: 7
+            });
+
+            let S;
+            try { S = JSON.parse(localStorage.getItem(KEY)) || demo(); } catch (e) { S = demo(); }
+            const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+            const $ = id => document.getElementById(id);
+            const won = n => n.toLocaleString('ko-KR') + '원';
+            const toast = m => {
+                const t = $('toast');
+                t.textContent = m;
+                t.classList.remove('opacity-0');
+                t.classList.add('opacity-100');
+                setTimeout(() => {
+                    t.classList.remove('opacity-100');
+                    t.classList.add('opacity-0');
+                }, 1800);
+            };
+
+            function conflicts() {
+                const tags = new Set(S.today.map(id => S.products.find(p => p.id === id)?.tag));
+                return CONFLICTS.filter(c => tags.has(c[0]) && tags.has(c[1]));
+            }
+
+            function score() {
+                const sleeping = S.products.filter(p => p.idle >= SLEEP_DAYS).length;
+                let s = 40 + S.today.length * 12 + Math.min(S.streak, 5) * 3 - conflicts().length * 25 - sleeping * 3;
+                return Math.max(0, Math.min(100, s));
+            }
+
+            const LEVELS = [
+                { max: 25, name: '시든 피부 🥀', msg: '많이 지쳤어요… 루틴을 점검해 주세요.', color: '#E5573F', face: 'sad', body: '#BFC8B8' },
+                { max: 50, name: '지친 피부 😮‍💨', msg: '조금만 더 신경 써주면 좋아질 거예요.', color: '#F2B33D', face: 'flat', body: '#CFE3C8' },
+                { max: 75, name: '건강한 피부 🌿', msg: '좋아요! 이대로 꾸준히 가봐요.', color: '#2FB08F', face: 'smile', body: '#A8E3C5' },
+                { max: 101, name: '반짝이는 피부 ✨', msg: '최고예요! 물광 피부 달성!', color: '#7458D6', face: 'happy', body: '#9FE8D2' }
+            ];
+
+            function pet(s) {
+                const L = LEVELS.find(l => s < l.max);
+                const mouth = {
+                    sad: '<path d="M80 135 Q100 118 120 135" stroke="#1F2A44" stroke-width="5" fill="none" stroke-linecap="round"/>',
+                    flat: '<path d="M82 130 H118" stroke="#1F2A44" stroke-width="5" stroke-linecap="round"/>',
+                    smile: '<path d="M80 125 Q100 145 120 125" stroke="#1F2A44" stroke-width="5" fill="none" stroke-linecap="round"/>',
+                    happy: '<path d="M78 122 Q100 152 122 122 Z" fill="#1F2A44"/>'
+                }[L.face];
+                const eyes = L.face === 'sad'
+                    ? '<path d="M72 98 L88 106 M128 98 L112 106" stroke="#1F2A44" stroke-width="5" stroke-linecap="round"/>'
+                    : L.face === 'happy'
+                        ? '<path d="M72 104 Q80 92 88 104 M112 104 Q120 92 128 104" stroke="#1F2A44" stroke-width="5" fill="none" stroke-linecap="round"/>'
+                        : '<circle cx="80" cy="102" r="6" fill="#1F2A44"/><circle cx="120" cy="102" r="6" fill="#1F2A44"/>';
+                const extra = L.face === 'happy'
+                    ? '<text x="150" y="60" font-size="22">✨</text><text x="35" y="75" font-size="18">✨</text>'
+                    : L.face === 'sad' ? '<text x="140" y="80" font-size="20">💧</text>' : '';
+                const cheeks = L.face === 'sad'
+                    ? ''
+                    : '<ellipse cx="66" cy="120" rx="10" ry="6" fill="#FFB8B8" opacity=".7"/><ellipse cx="134" cy="120" rx="10" ry="6" fill="#FFB8B8" opacity=".7"/>';
+                const sprout = L.face === 'sad'
+                    ? '<path d="M100 38 Q96 24 88 22 M100 38 Q108 28 114 34" stroke="#8A8F7A" stroke-width="5" fill="none" stroke-linecap="round"/>'
+                    : '<path d="M100 38 Q98 22 84 20 Q86 34 100 38 Q102 22 118 20 Q116 34 100 38" fill="#2FB08F"/>';
+
+                $('petSvg').innerHTML = `<ellipse cx="100" cy="170" rx="55" ry="10" fill="#000" opacity=".08"/>
+                    <path d="M100 38 C150 38 168 92 162 130 C156 168 130 178 100 178 C70 178 44 168 38 130 C32 92 50 38 100 38Z" fill="${L.body}"/>
+                    ${sprout}${cheeks}${eyes}${mouth}${extra}`;
+                $('petLv').textContent = L.name;
+                $('petMsg').textContent = L.msg;
+                const bar = $('petBar');
+                bar.style.width = s + '%';
+                bar.style.background = L.color;
+                $('petScore').textContent = '피부 점수 ' + s + ' / 100';
+            }
+
+            function esc(t) {
+                return String(t).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            }
+
+            function renderInv() {
+                const sorted = [...S.products].sort((a, b) => b.idle - a.idle);
+                $('invList').innerHTML = sorted.map(p => {
+                    const sl = p.idle >= SLEEP_DAYS;
+                    return `<li class="flex items-center justify-between gap-2.5 py-3">
+                        <div class="min-w-0 flex-1">
+                            <b class="block text-sm font-bold text-slate-900 truncate">${esc(p.name)}</b>
+                            <span class="text-xs text-slate-500">${TAGNAME[p.tag]} · ${p.idle === 0 ? '오늘 사용' : p.idle + '일째 미사용'}</span>
+                        </div>
+                        <span class="text-xs font-extrabold text-slate-800 shrink-0">${won(p.price)}</span>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${sl ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${sl ? '잠든 제품' : '사용 중'}</span>
+                        <button class="bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold px-2.5 py-1 rounded-lg transition shrink-0" data-del="${p.id}" aria-label="${esc(p.name)} 삭제">삭제</button>
+                    </li>`;
+                }).join('') || '<li class="py-4 text-xs text-slate-500 text-center">등록된 제품이 없어요. 아래에서 추가해 보세요.</li>';
+
+                const sl = S.products.filter(p => p.idle >= SLEEP_DAYS);
+                const sum = sl.reduce((a, p) => a + p.price, 0);
+                $('sleepSum').textContent = won(sum);
+                $('sleepSub').textContent = sl.length
+                    ? `전체 ${S.products.length}개 중 ${sl.length}개가 ${SLEEP_DAYS}일 넘게 방치돼 있어요.`
+                    : '잠든 제품이 없어요. 화장대를 잘 쓰고 있어요!';
+            }
+
+            function renderChips() {
+                $('chips').innerHTML = S.products.map(p => {
+                    const active = S.today.includes(p.id);
+                    return `<button type="button" data-use="${p.id}" aria-pressed="${active}" class="text-xs font-bold px-3 py-1.5 rounded-xl border-2 transition ${active ? 'bg-emerald-100 border-[#2FB08F] text-emerald-900' : 'bg-slate-100 text-slate-700 border-transparent hover:bg-indigo-50'}">${esc(p.name)}</button>`;
+                }).join('');
+                const c = conflicts(), a = $('conflict');
+                a.hidden = !c.length;
+                a.textContent = c.length
+                    ? '⚠️ 충돌 조합 감지: ' + c.map(x => x[2]).join(', ') + ' — 같은 날 함께 쓰지 말고 아침/저녁으로 나눠 보세요.'
+                    : '';
+            }
+
+            function renderStats() {
+                $('streak').textContent = S.streak;
+                $('days').textContent = S.days;
+                const noSleep = !S.products.some(p => p.idle >= SLEEP_DAYS);
+                const B = [
+                    ['🔥 3일 연속', S.streak >= 3],
+                    ['🏆 7일 연속', S.streak >= 7],
+                    ['🛡️ 충돌 0회', !S.hadConflictEver && S.days > 0],
+                    ['💎 잠든 제품 0개', noSleep && S.products.length > 0]
+                ];
+                $('badges').innerHTML = B.map(b => `<span class="text-xs px-3 py-1.5 rounded-full ${b[1] ? 'bg-amber-100 text-amber-800 font-extrabold' : 'bg-slate-100 text-slate-400 font-semibold'}">${b[0]}</span>`).join('');
+                $('doneBtn').disabled = S.lastDone;
+                $('doneBtn').textContent = S.lastDone ? '오늘 루틴 완료 ✔' : '오늘 루틴 완료하기';
+            }
+
+            function render() {
+                renderInv();
+                renderChips();
+                renderStats();
+                pet(score());
+                save();
+            }
+
+            function bounce() {
+                const b = $('petBox');
+                b.classList.remove('bounce');
+                void b.offsetWidth;
+                b.classList.add('bounce');
+            }
+
+            $('chips').addEventListener('click', e => {
+                const id = +e.target.dataset.use;
+                if (!id) return;
+                const p = S.products.find(x => x.id === id);
+                const i = S.today.indexOf(id);
+                if (i > -1) {
+                    S.today.splice(i, 1);
+                } else {
+                    S.today.push(id);
+                    p.idle = 0;
+                }
+                bounce();
+                render();
+            });
+
+            $('invList').addEventListener('click', e => {
+                const id = +e.target.dataset.del;
+                if (!id) return;
+                S.products = S.products.filter(p => p.id !== id);
+                S.today = S.today.filter(x => x !== id);
+                render();
+            });
+
+            $('addForm').addEventListener('submit', e => {
+                e.preventDefault();
+                S.products.push({
+                    id: S.nextId++,
+                    name: $('fName').value.trim(),
+                    tag: $('fTag').value,
+                    price: +$('fPrice').value,
+                    idle: 0
+                });
+                e.target.reset();
+                render();
+                toast('제품을 추가했어요');
+            });
+
+            $('doneBtn').addEventListener('click', () => {
+                if (!S.today.length) {
+                    toast('오늘 쓴 제품을 먼저 선택해 주세요');
+                    return;
+                }
+                if (conflicts().length) {
+                    S.hadConflictEver = true;
+                    S.streak = 0;
+                    toast('충돌 조합으로 연속 기록이 끊겼어요');
+                } else {
+                    S.streak++;
+                    toast('루틴 완료! 연속 ' + S.streak + '일째');
+                }
+                S.days++;
+                S.lastDone = true;
+                bounce();
+                render();
+            });
+
+            $('nextDay').addEventListener('click', () => {
+                if (!S.lastDone) S.streak = 0;
+                S.products.forEach(p => {
+                    if (!S.today.includes(p.id)) p.idle++;
+                    else p.idle = 1;
+                });
+                S.today = [];
+                S.lastDone = false;
+                render();
+                toast('하루가 지났어요');
+            });
+
+            $('reset').addEventListener('click', () => {
+                S = demo();
+                render();
+                toast('데모 데이터로 초기화했어요');
+            });
+
+            $('shareBtn').addEventListener('click', () => {
+                const sl = S.products.filter(p => p.idle >= SLEEP_DAYS);
+                const sum = sl.reduce((a, p) => a + p.price, 0);
+                const t = `내 화장대에는 ${won(sum)}어치가 잠들어 있대요 😱 (${sl.length}개 방치) - SkinClash`;
+                (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+                    .then(() => toast('복사했어요!'))
+                    .catch(() => prompt('아래 문구를 복사하세요', t));
+            });
+
+            render();
+        })();
+    </script>
 </body>
 </html>
+```[cite: 15]
