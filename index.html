@@ -51,6 +51,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
       <a href="#features" class="hover:text-brand transition">핵심 기능</a>
       <a href="#try" class="hover:text-brand transition">직접 체험</a>
       <a href="#compat" class="hover:text-brand transition">구매 전 궁합 검사</a>
+      <a href="#pricing" class="hover:text-brand transition">요금제</a>
     </nav>
     <div class="flex items-center gap-2">
       <button id="themeBtn" class="btn-g !px-3 !py-2" aria-label="다크 모드 전환"></button>
@@ -163,6 +164,25 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   </div>
 </section>
 
+<!-- 요금제 -->
+<section id="pricing" class="px-5 py-16">
+  <div class="max-w-4xl mx-auto">
+    <p class="text-sm font-bold text-brand text-center">요금제</p>
+    <h2 class="text-3xl sm:text-4xl font-black tracking-tight mt-1 text-center">무료로 시작하고, 필요할 때 Plus로</h2>
+    <p class="text-slate-500 mt-2 text-center">첫 구독은 7일 무료 체험이에요. 언제든 해지할 수 있어요.</p>
+    <div class="grid sm:grid-cols-2 gap-5 mt-10">
+      <article class="card space-y-5"><div><h3 class="font-bold text-lg">Free</h3><p class="text-sm text-slate-500 mt-1">화장대 관리를 가볍게 시작해요.</p></div><p class="text-4xl font-extrabold">0원</p>
+        <a href="dashboard.html" class="btn-g w-full">무료로 시작하기</a>
+        <ul class="space-y-2.5 text-sm" id="freeList"></ul></article>
+      <article class="card space-y-5 ring-2 ring-brand relative"><span class="pill bg-brand text-white absolute -top-3 left-6">추천</span><div><h3 class="font-bold text-lg">Plus</h3><p class="text-sm text-slate-500 mt-1">제한 없이 마음껏 관리해요.</p></div>
+        <p><span class="text-4xl font-extrabold">3,900원</span><span class="text-slate-500"> / 월</span><span class="block text-xs text-slate-500 mt-1">연 39,000원 · 2개월 무료</span></p>
+        <a href="dashboard.html" class="btn-p w-full">7일 무료로 시작하기</a>
+        <ul class="space-y-2.5 text-sm" id="plusList"></ul></article>
+    </div>
+    <p class="text-xs text-slate-400 text-center mt-6">요금은 예시이며 출시 시 변경될 수 있어요.</p>
+  </div>
+</section>
+
 <!-- CTA -->
 <section class="px-5 py-20">
   <div class="max-w-3xl mx-auto text-center space-y-5">
@@ -180,20 +200,31 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   </div>
 </footer>
 
-<dialog id="loginDlg">
-  <form id="loginForm" class="p-6 space-y-4">
-    <h3 class="text-lg font-bold">로그인</h3>
-    <p class="text-sm text-slate-500 -mt-2">내 화장대와 루틴 기록을 동기화해요.</p>
-    <input id="lEmail" type="email" required class="inp" placeholder="이메일" aria-label="이메일">
-    <input type="password" required class="inp" placeholder="비밀번호" aria-label="비밀번호">
-    <button class="btn-p w-full">로그인하기</button>
-    <button type="button" id="demoBtn" class="btn-g w-full">박가은 데모 계정으로 로그인</button>
-  </form>
+<dialog id="loginDlg" aria-labelledby="loginTitle">
+  <div class="p-6 space-y-5">
+    <div class="flex items-start justify-between gap-4">
+      <div><h3 id="loginTitle" class="text-lg font-bold">로그인</h3><p class="text-sm text-slate-500 mt-1">내 화장대와 루틴 기록을 동기화해요.</p></div>
+      <button type="button" id="loginX" class="w-9 h-9 shrink-0 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 text-xl leading-none grid place-items-center" aria-label="로그인 창 닫기">&times;</button>
+    </div>
+    <div class="space-y-2.5">
+      <button type="button" data-social="카카오" class="w-full flex items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-semibold transition hover:brightness-95" style="background:#FEE500;color:#191919"><svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 4C6.9 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 6l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.3 0 .6.1.9.1 5.1 0 9-3.2 9-7.1S17.100 4 12 4z"/></svg>카카오톡으로 계속하기</button>
+      <button type="button" data-social="네이버" class="w-full flex items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-semibold text-white transition hover:brightness-95" style="background:#03C75A"><span class="w-5 text-center font-black text-base leading-none" aria-hidden="true">N</span>네이버로 계속하기</button>
+      <button type="button" data-social="구글" class="w-full flex items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-semibold transition hover:brightness-95" style="background:#fff;color:#1F1F1F;border:1px solid #dadce0"><span class="w-5 text-center font-black text-base leading-none" style="color:#4285F4" aria-hidden="true">G</span>구글로 계속하기</button>
+    </div>
+    <div class="flex items-center gap-3 text-xs text-slate-400"><span class="h-px flex-1 bg-slate-200"></span>또는 이메일로<span class="h-px flex-1 bg-slate-200"></span></div>
+    <form id="loginForm" class="space-y-3">
+      <input id="lEmail" type="email" required class="inp" placeholder="이메일" aria-label="이메일">
+      <input type="password" required class="inp" placeholder="비밀번호" aria-label="비밀번호">
+      <button class="btn-p w-full">로그인하기</button>
+      <button type="button" id="demoBtn" class="btn-g w-full">박가은 데모 계정으로 로그인</button>
+    </form>
+    <p class="text-xs text-slate-400 text-center">발표용 데모예요. 실제 계정 연동은 이뤄지지 않아요.</p>
+  </div>
 </dialog>
 
 <script>
 const $=s=>document.querySelector(s);
-const I={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14a8 8 0 11-10-10 6 6 0 0010 10z"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.5-2.5 1.5-2.5.5-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/>',sprout:'<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',chat:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>'};
+const I={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14a8 8 0 11-10-10 6 6 0 0010 10z"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="M5 12l5 5 9-10"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.5-2.5 1.5-2.5.5-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/>',sprout:'<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',chat:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>'};
 const ic=(n,c='w-5 h-5')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const ART=(k,c)=>{const d='#2B2433';return `<svg viewBox="0 0 64 64" class="h-16 w-16 drop-shadow" aria-hidden="true">${{jar:`<rect x="13" y="20" width="38" height="12" rx="3" fill="${d}"/><rect x="9" y="32" width="46" height="24" rx="9" fill="${c}"/><rect x="19" y="38" width="26" height="10" rx="2" fill="#fff" opacity=".7"/>`,dropper:`<rect x="27" y="3" width="10" height="13" rx="5" fill="${d}"/><rect x="24" y="14" width="16" height="7" rx="2" fill="${d}"/><rect x="17" y="21" width="30" height="38" rx="8" fill="${c}"/><rect x="21" y="36" width="22" height="12" rx="2" fill="#fff" opacity=".7"/>`,bottle:`<rect x="25" y="4" width="14" height="10" rx="2" fill="${d}"/><rect x="28" y="14" width="8" height="6" fill="${c}"/><rect x="16" y="20" width="32" height="40" rx="9" fill="${c}"/><rect x="21" y="34" width="22" height="12" rx="2" fill="#fff" opacity=".7"/>`,tube:`<rect x="14" y="3" width="36" height="6" rx="2" fill="${c}"/><path d="M15 9h34l-4 38H19z" fill="${c}"/><rect x="22" y="47" width="20" height="12" rx="3" fill="${d}"/><rect x="21" y="20" width="22" height="14" rx="2" fill="#fff" opacity=".7"/>`}[k]}</svg>`};
 $('#heroArt').innerHTML=[['jar','#F472B6'],['dropper','#FB923C'],['bottle','#38BDF8'],['tube','#FACC15']].map(a=>ART(...a)).join('');
@@ -208,6 +239,11 @@ $('#featGrid').innerHTML=[
 ['sprout','tint-brand','피부 키우기','루틴을 지키고 충돌을 피할수록 피부 캐릭터가 건강해져요. 연속 달성과 뱃지는 덤이에요.'],
 ['chat','tint-sky','AI 피부 챗봇','"내 화장대에서 충돌하는 성분 알려줘"처럼 내 데이터를 바탕으로 답해줘요.']
 ].map(f=>`<article class="card hover:-translate-y-1 hover:shadow-xl transition"><div class="w-12 h-12 rounded-xl grid place-items-center ${f[1]}">${ic(f[0],'w-6 h-6')}</div><h3 class="text-lg font-bold mt-5">${f[2]}</h3><p class="text-sm text-slate-500 mt-2 leading-relaxed">${f[3]}</p></article>`).join('');
+
+/* 요금제 목록 */
+const CK=t=>`<li class="flex gap-2">${ic('check','w-4 h-4 text-emerald-500 mt-0.5 shrink-0')}<span>${t}</span></li>`;
+$('#freeList').innerHTML=['제품 10개까지 등록','성분 충돌 진단 · 유통기한 관리','부산 실시간 날씨 루틴','피부 키우기 · 날씨 의상 · 성장','AI 챗봇 하루 5회'].map(CK).join('');
+$('#plusList').innerHTML=['Free의 모든 기능','제품 무제한 등록','AI 챗봇 무제한','캐릭터 악세서리 전부 무료','피부과 전문의 검수 리포트 <span class="pill bg-slate-100 text-slate-500 !px-2">출시 예정</span>'].map(CK).join('');
 
 /* 컨디션 체크 */
 let skin='건조함';const SK=[['건조함',12],['유분 과다',8],['민감도 높음',16]];
@@ -237,6 +273,9 @@ const login=n=>{$('#loginBtn').classList.add('hidden');$('#userBadge').classList
 $('#loginBtn').onclick=()=>$('#loginDlg').showModal();
 $('#loginForm').onsubmit=e=>{e.preventDefault();login(($('#lEmail').value.split('@')[0]||'사용자')+'님')};
 $('#demoBtn').onclick=()=>login('박가은님');
+$('#loginX').onclick=()=>$('#loginDlg').close();
+$('#loginDlg').addEventListener('click',e=>{if(e.target.id==='loginDlg')e.target.close()});
+document.querySelectorAll('[data-social]').forEach(b=>b.onclick=()=>login('박가은님'));
 $('#logoutBtn').onclick=()=>{$('#userBadge').classList.add('hidden');$('#userBadge').classList.remove('flex');$('#loginBtn').classList.remove('hidden')};
 </script>
 </body>
