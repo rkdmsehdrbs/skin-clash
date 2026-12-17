@@ -29,6 +29,9 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 #cam:not(.hidden){animation:camIn .4s ease-out}#cam svg{width:4.75rem;height:4.75rem}
 @media (prefers-reduced-motion:reduce){#cam:not(.hidden){animation:none}}
 .dark .border-rose-200\/70{border-color:rgba(244,63,94,.3)}
+dialog{max-height:92vh;overflow-y:auto}
+@media (max-width:640px){dialog{margin:auto 0 0 0!important;width:100%!important;max-width:100%!important;border-radius:1.5rem 1.5rem 0 0!important}}
+#tabbar{padding-bottom:env(safe-area-inset-bottom)}
 .dark{color-scheme:dark}
 .dark body{background-color:#14111A;background-image:radial-gradient(50rem 26rem at 90% -8%,rgba(255,154,98,.10),transparent),radial-gradient(40rem 26rem at -8% 6%,rgba(240,71,111,.12),transparent)}
 .dark header{background-color:rgba(20,17,26,.8)}
@@ -54,7 +57,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
     </div>
     <nav id="nav" class="mt-8 space-y-1 flex-1" aria-label="메인 메뉴"></nav>
     <div id="upsell"></div>
-    <button data-act="onb" class="w-full text-left rounded-2xl bg-slate-50 p-3.5 flex items-center gap-3 hover:bg-slate-100 transition" aria-label="피부 프로필 수정">
+    <button id="profBtn" data-act="onb" class="w-full text-left rounded-2xl bg-slate-50 p-3.5 flex items-center gap-3 hover:bg-slate-100 transition" aria-label="피부 프로필 수정">
       <div class="w-10 h-10 rounded-full bg-brand/10 text-brand grid place-items-center font-bold" id="avatar">가</div>
       <div class="min-w-0"><p id="uname" class="text-sm font-semibold truncate"></p><p id="uskin" class="text-xs text-slate-500"></p></div>
     </button>
@@ -88,45 +91,40 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 
 <dialog id="addDlg">
   <form id="addForm" class="p-6 space-y-4">
-    <h3 class="text-lg font-bold">화장품 등록</h3>
+    <div class="flex items-center justify-between"><h3 class="text-lg font-bold">화장품 등록</h3><button type="button" data-act="close" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 text-xl leading-none grid place-items-center" aria-label="닫기">&times;</button></div>
+    <div id="fPhoto"></div>
+    <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer text-sm font-semibold">제품명으로 검색 <span class="font-normal text-slate-500">(Open Beauty Facts)</span></summary><div class="mt-3 space-y-2"><div class="flex gap-2"><input id="obfQ" class="inp" placeholder="예: cerave cream" aria-label="제품 검색어"><button type="button" data-act="obfgo" class="btn-g shrink-0">검색</button></div><ul id="obfRes" class="space-y-2"></ul><p class="text-xs text-slate-400">공개 데이터베이스라 국내 제품은 없을 수 있어요.</p></div></details>
     <input id="fName" class="inp" required placeholder="제품명" aria-label="제품명">
+    <input id="fBrand" class="inp" placeholder="브랜드 (선택)" aria-label="브랜드">
     <div class="grid grid-cols-2 gap-2">
       <select id="fTag" class="inp" aria-label="주요 성분"><option value="none">일반 제품</option><option value="retinol">레티놀</option><option value="vitc">비타민C</option><option value="acid">AHA/BHA</option></select>
       <input id="fPrice" type="number" min="0" step="1000" class="inp" required placeholder="가격(원)" aria-label="가격">
     </div>
     <div class="grid grid-cols-2 gap-2"><select id="fSlot" class="inp" aria-label="사용 시간대"><option value="AM">아침에 써요</option><option value="PM">저녁에 써요</option><option value="ALL" selected>아침·저녁 상시</option></select><select id="fPao" class="inp" aria-label="개봉 후 사용기한"><option value="90">사용기한 3개월</option><option value="180">사용기한 6개월</option><option value="365" selected>사용기한 12개월</option><option value="730">사용기한 24개월</option></select></div>
-    <input id="fOpened" type="number" min="0" class="inp" placeholder="개봉한 지 며칠 됐나요? (선택)" aria-label="개봉 후 경과 일수">
+    <label class="flex items-center gap-3 rounded-xl bg-slate-50 p-3.5 text-sm cursor-pointer"><input id="fSealed" type="checkbox" class="w-4 h-4 accent-[#F0476F]">아직 개봉 안 했어요</label>
+    <input id="fOpened" type="number" min="0" class="inp disabled:opacity-40" placeholder="개봉한 지 며칠 됐나요? (선택)" aria-label="개봉 후 경과 일수">
     <div class="flex gap-2 pt-1"><button type="button" data-act="close" class="btn-g flex-1">취소</button><button class="btn-p flex-1">등록하기</button></div>
   </form>
 </dialog>
-<dialog id="loginDlg" aria-labelledby="loginTitle">
-  <div class="p-6 space-y-5">
-    <div class="flex items-start justify-between gap-4">
-      <div><h3 id="loginTitle" class="text-lg font-bold">로그인</h3><p class="text-sm text-slate-500 mt-1">내 화장대와 루틴 기록을 동기화해요.</p></div>
-      <button type="button" data-act="loginx" class="w-9 h-9 shrink-0 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 text-xl leading-none grid place-items-center" aria-label="로그인 창 닫기">&times;</button>
-    </div>
-    <div class="space-y-2.5">
-      <button type="button" data-social="카카오" class="w-full flex items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-semibold transition hover:brightness-95" style="background:#FEE500;color:#191919"><svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 4C6.9 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 6l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.3 0 .6.1.9.1 5.1 0 9-3.2 9-7.1S17.100 4 12 4z"/></svg>카카오톡으로 계속하기</button>
-      <button type="button" data-social="네이버" class="w-full flex items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-semibold text-white transition hover:brightness-95" style="background:#03C75A"><span class="w-5 text-center font-black text-base leading-none" aria-hidden="true">N</span>네이버로 계속하기</button>
-      <button type="button" data-social="구글" class="w-full flex items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-semibold transition hover:brightness-95" style="background:#fff;color:#1F1F1F;border:1px solid #dadce0"><span class="w-5 text-center font-black text-base leading-none" style="color:#4285F4" aria-hidden="true">G</span>구글로 계속하기</button>
-    </div>
-    <div class="flex items-center gap-3 text-xs text-slate-400"><span class="h-px flex-1 bg-slate-200"></span>또는 이메일로<span class="h-px flex-1 bg-slate-200"></span></div>
-    <form id="loginForm" class="space-y-3">
-      <input id="lEmail" type="email" required class="inp" placeholder="이메일" aria-label="이메일">
-      <input type="password" required class="inp" placeholder="비밀번호" aria-label="비밀번호">
-      <button class="btn-p w-full">로그인하기</button>
-      <button type="button" data-act="demo" class="btn-g w-full">박가은 데모 계정으로 로그인</button>
-    </form>
-    <p class="text-xs text-slate-400 text-center">발표용 데모예요. 실제 계정 연동은 이뤄지지 않아요.</p>
+<dialog id="camDlg" aria-labelledby="camTitle">
+  <div class="p-5 space-y-4">
+    <div class="flex items-center justify-between"><h3 id="camTitle" class="font-bold text-lg">화장품 촬영</h3><button type="button" data-act="camclose" aria-label="카메라 닫기" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 text-xl leading-none grid place-items-center">&times;</button></div>
+    <div class="relative rounded-2xl overflow-hidden bg-black aspect-[4/3]"><video id="camVideo" autoplay playsinline muted class="w-full h-full object-cover"></video><img id="camImg" alt="촬영한 사진" class="hidden absolute inset-0 w-full h-full object-cover"><p class="absolute bottom-2 inset-x-0 text-center text-xs text-white/80">제품 이름이 잘 보이게 찍어 주세요</p></div>
+    <p id="camErr" class="text-sm text-rose-600" role="alert"></p>
+    <div id="camLive" class="grid grid-cols-2 gap-2"><button type="button" data-act="shutter" class="btn-p col-span-2">촬영하기</button><label class="btn-g cursor-pointer">앨범에서 선택<input id="camFile" type="file" accept="image/*" class="sr-only"></label><label class="btn-g cursor-pointer">카메라 앱으로 찍기<input id="camFile2" type="file" accept="image/*" capture="environment" class="sr-only"></label></div>
+    <div id="camPrev" class="hidden grid grid-cols-2 gap-2"><button type="button" data-act="retake" class="btn-g">다시 찍기</button><button type="button" data-act="useshot" class="btn-p">이 사진 사용</button></div>
+    <button type="button" data-act="camskip" class="w-full text-sm text-slate-500 underline py-1">사진 없이 직접 입력할게요</button>
   </div>
 </dialog>
+<div id="naverIdLogin" class="hidden" aria-hidden="true"></div>
+<dialog id="loginDlg" aria-labelledby="loginTitle"><div id="loginBody" class="p-6"></div></dialog>
 
 <script>
 const $=s=>document.querySelector(s), won=n=>n.toLocaleString('ko-KR')+'원';
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const I={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',bottle:'<path d="M9 2h6v4H9z"/><path d="M8 6h8l1 4v10a2 2 0 01-2 2H9a2 2 0 01-2-2V10z"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',sprout:'<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',chat:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',plus:'<path d="M12 5v14M5 12h14"/>',moon:'<path d="M20 14a8 8 0 11-10-10 6 6 0 0010 10z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.5-2.5 1.5-2.5.5-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/>',star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',check:'<path d="M5 12l5 5 9-10"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'};
+const I={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',bottle:'<path d="M9 2h6v4H9z"/><path d="M8 6h8l1 4v10a2 2 0 01-2 2H9a2 2 0 01-2-2V10z"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',sprout:'<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',chat:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',plus:'<path d="M12 5v14M5 12h14"/>',moon:'<path d="M20 14a8 8 0 11-10-10 6 6 0 0010 10z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.5-2.5 1.5-2.5.5-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',check:'<path d="M5 12l5 5 9-10"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'};
 const ic=(n,c='w-5 h-5')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
-const NAV=[['home','홈 대시보드','home','홈'],['vanity','나의 화장대','bottle','화장대'],['conflict','성분 교차 진단','shield','진단'],['expiry','유통기한·산화 관리','clock','기한'],['weather','날씨 연동 루틴','sun','날씨'],['sleep','잠든 돈','coin','잠든돈'],['pet','피부 키우기','sprout','키우기'],['chat','AI 피부 챗봇','chat','챗봇'],['plan','요금제·구독','star','요금']];
+const NAV=[['home','홈 대시보드','home','홈'],['vanity','나의 화장대','bottle','화장대'],['conflict','성분 교차 진단','shield','진단'],['expiry','유통기한·산화 관리','clock','기한'],['weather','날씨 연동 루틴','sun','날씨'],['sleep','잠든 돈','coin','잠든돈'],['pet','피부 키우기','sprout','키우기'],['chat','AI 피부 챗봇','chat','챗봇'],['plan','요금제·구독','star','요금'],['my','마이페이지','user','MY']];
 const PAL=['#F472B6','#FB923C','#38BDF8','#A78BFA','#2DD4BF'];
 const TAG={none:'일반',retinol:'레티놀',vitc:'비타민C',acid:'AHA/BHA'};
 const RULES=[['retinol','vitc','high','레티놀 + 비타민 C','산도(pH) 차이와 흡수 경로가 달라 자극과 홍반이 생길 수 있어요.','비타민C는 아침(AM), 레티놀은 저녁(PM)으로 시간대를 나눠 쓰세요.'],['retinol','acid','mid','AHA/BHA + 레티놀','각질 제거 성분이 겹쳐 장벽이 약해지고 과민 반응이 생길 수 있어요.','요일을 나눠 격일로 번갈아 쓰세요.'],['acid','vitc','mid','AHA/BHA + 비타민 C','산성 성분이 겹쳐 따갑고 건조해질 수 있어요.','각질 케어 날에는 비타민C를 쉬거나 시간대를 분리하세요.']];
@@ -139,16 +137,26 @@ const demo=()=>({name:'박가은님',user:false,pet:{name:'몽실이',shape:'cat
 {id:6,kind:'dropper',c:'#A78BFA',brand:'',name:'고함량 필링 세럼',form:'각질 케어 세럼',slot:'PM',tag:'acid',ings:'AHA · BHA',price:29000,idle:48,opened:100,pao:365},
 {id:7,kind:'lip',c:'#F43F5E',brand:'',name:'립 틴트 3종 세트',form:'메이크업',slot:'ALL',tag:'none',ings:'색조 제품',price:36000,idle:75,opened:120,pao:365},
 {id:8,kind:'jar',c:'#2DD4BF',brand:'',name:'클렌징 밤',form:'클렌징 제형',slot:'PM',tag:'none',ings:'오일 · 보습 성분',price:22000,idle:41,opened:80,pao:365}]});
-let S;try{S={...demo(),...JSON.parse(localStorage.getItem('skinclash_v3'))}}catch(e){S=demo()}
+const AUTH={google:'',kakao:'',naver:'',gemini:'',aiProxy:''};
+/* ↑ 발급받은 키를 여기에 넣으세요. google=OAuth 클라이언트 ID / kakao=REST API 키 / naver=클라이언트 ID / gemini=API 키(공개 저장소에는 넣지 마세요) */
+const CB=location.origin+location.pathname,PROV={email:'이메일',kakao:'카카오',naver:'네이버',google:'구글',demo:'데모 계정'};
+let SES=null;try{SES=JSON.parse(localStorage.getItem('sc_session'))}catch(e){}
+const ukey=()=>'skinclash_v4_'+(SES?SES.uid:'guest');
+const fresh=nm=>({...demo(),products:[],today:[],streak:0,days:0,lastDone:false,hadConflict:false,nextId:1,acne:0,missed:0,archive:[],chatN:0,sub:{plan:'free',bill:'month'},onboarded:false,skin:'',concerns:[],name:nm?String(nm).replace(/님$/,'')+'님':'사용자님'});
+function loadS(){let d=null;try{d=JSON.parse(localStorage.getItem(ukey()))}catch(e){}
+ const base=SES&&SES.uid==='demo'?{...demo(),onboarded:true,skin:'복합성',concerns:['트러블','색소침착']}:fresh(SES&&SES.name);
+ let dk=null;try{dk=localStorage.getItem('sc_dark')}catch(e){}
+ return{...base,...(d||{}),user:!!SES,dark:dk!=null?dk==='true':(typeof matchMedia==='function'&&matchMedia('(prefers-color-scheme: dark)').matches)}}
+let S=loadS();
 let tab='home',hop=false,chat=[{r:'ai',t:'안녕하세요! 스킨클래시 AI 어드바이저예요. 내 화장대와 피부 데이터를 바탕으로 답해드려요. 아래 질문을 눌러보세요.'}];
-const save=()=>{try{localStorage.setItem('skinclash_v3',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(ukey(),JSON.stringify(S))}catch(e){}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('opacity-0');setTimeout(()=>t.classList.add('opacity-0'),1800)};
 
 const has=t=>S.products.some(p=>p.tag===t);
 const confAll=()=>RULES.filter(r=>has(r[0])&&has(r[1]));
 const confToday=()=>{const t=new Set(S.today.map(id=>(S.products.find(p=>p.id===id)||{}).tag));return RULES.filter(r=>t.has(r[0])&&t.has(r[1]))};
-const sleeping=()=>S.products.filter(p=>p.idle>=30);
-const left=p=>p.pao-p.opened, expiring=()=>S.products.filter(p=>left(p)<=45);
+const sleeping=()=>S.products.filter(p=>p.idle>=30&&!p.sealed);
+const left=p=>p.sealed?p.pao:p.pao-p.opened, expiring=()=>S.products.filter(p=>left(p)<=45);
 const sleepSum=()=>sleeping().reduce((a,p)=>a+p.price,0);
 const score=()=>Math.max(0,Math.min(100,55+S.today.length*12+Math.min(S.streak,5)*3-confToday().length*25-sleeping().length*3-skinIssues().filter(i=>i.k!=='acne').length*6));
 const LV=[{m:25,n:'시든 피부',s:'많이 지쳐 있어요',g:'루틴을 점검해 주세요.',c:'#64748B',f:'sad',b:'#CBD5E1'},{m:50,n:'지친 피부',s:'조금 지쳤어요',g:'조금만 더 신경 써주면 좋아질 거예요.',c:'#F59E0B',f:'flat',b:'#FDE68A'},{m:75,n:'건강한 피부',s:'건강해요',g:'좋아요! 이대로 꾸준히 가봐요.',c:'#14B8A6',f:'smile',b:'#99F6E4'},{m:101,n:'반짝이는 피부',s:'반짝반짝해요',g:'최고예요! 물광 피부 달성!',c:'#F0476F',f:'happy',b:'#FBCFE8'}];
@@ -237,7 +245,7 @@ const V={
 home(){const s=score(),L=lv(s),cf=confAll(),ex=expiring(),z=sleeping();
 const al=[...cf.map(r=>['bg-rose-500',r[3],r[5],'conflict']),...ex.map(p=>['bg-amber-500',p.name+' 산화 주의',`개봉 후 ${p.opened}일 · 권장 기간까지 ${left(p)}일 남았어요`,'expiry']),...(z.length?[['bg-brand',`잠든 제품 ${z.length}개`,`${won(sleepSum())} 어치가 방치되어 있어요`,'sleep']]:[])];
 const rt=sl=>S.products.filter(p=>p.slot===sl||p.slot==='ALL').slice(0,4).map(p=>`<li class="flex items-center justify-between py-3"><span class="text-sm font-medium">${esc(p.name)}</span><span class="pill ${S.today.includes(p.id)?'bg-emerald-50 text-emerald-700':'bg-slate-100 text-slate-500'}">${S.today.includes(p.id)?'사용함':'대기'}</span></li>`).join('');
-return `<div class="space-y-6">
+return `<div class="space-y-6">${S.products.length?'':emptyCard()}
 <section class="rounded-3xl bg-gradient-to-br from-brand to-[#FF9A62] text-white p-6 sm:p-8 flex items-center justify-between gap-6 relative overflow-hidden"><div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/10"></div><div class="absolute right-32 -bottom-24 w-56 h-56 rounded-full bg-yellow-200/20"></div>
 <div class="relative"><p class="text-sm text-white/70">${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'})}</p>
 <h2 class="text-2xl sm:text-3xl font-bold mt-1 leading-snug">${esc(S.name)},<br>오늘 피부는 ${L.s}</h2><p class="mt-2 text-sm text-white/85">${S.skin?S.skin+' 피부':'피부 타입 미설정'} · ${S.concerns.slice(0,2).join(', ')||'기본 케어'}</p>
@@ -253,12 +261,12 @@ ${stat('잠든 돈',won(sleepSum()),z.length+'개 방치','sleep','bg-rose-50 te
 <section class="card lg:col-span-3"><h3 class="font-bold">주의가 필요해요</h3><ul class="mt-2 divide-y divide-slate-100">${al.map(a=>`<li><button data-tab="${a[3]}" class="w-full flex gap-3 py-3.5 text-left"><span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${a[0]}"></span><span><span class="block text-sm font-semibold">${esc(a[1])}</span><span class="block text-sm text-slate-500 mt-0.5">${esc(a[2])}</span></span></button></li>`).join('')||'<li class="py-6 text-sm text-slate-500">지금은 주의할 항목이 없어요.</li>'}</ul></section>
 <section class="card lg:col-span-2"><h3 class="font-bold">오늘의 루틴</h3><p class="text-xs font-semibold text-slate-400 mt-3">아침</p><ul class="divide-y divide-slate-100">${rt('AM')}</ul><p class="text-xs font-semibold text-slate-400 mt-3">저녁</p><ul class="divide-y divide-slate-100">${rt('PM')}</ul></section></div></div>`},
 
-vanity(){return head('나의 화장대',`등록된 ${S.products.length}개 제품의 제형과 성분을 확인해요.`,addBtn)+`<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">${S.products.map(p=>{const sl=SLOT[p.slot];return `<article class="card !p-0 overflow-hidden hover:-translate-y-1 hover:shadow-xl transition"><div class="relative h-40 grid place-items-center" style="background:linear-gradient(135deg,${p.c}44,${p.c}12)">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" class="h-full w-full object-cover">`:ART(p.kind,p.c)}<span class="pill absolute top-3 left-3 ${sl[1]}">${sl[0]}</span></div><div class="p-5"><p class="text-xs text-slate-400 truncate">${esc(p.brand||'브랜드 미입력')}</p><h3 class="font-semibold truncate mt-0.5">${esc(p.name)}</h3><p class="text-xs text-slate-500">${esc(p.form)}</p><p class="text-sm text-slate-600 border-t border-slate-100 mt-3 pt-3"><span class="font-semibold text-ink">주요 성분</span> ${esc(p.ings)}</p></div></article>`}).join('')}</div>`},
+vanity(){return head('나의 화장대',`등록된 ${S.products.length}개 제품의 제형과 성분을 확인해요.`,addBtn)+`${S.products.length?'':emptyCard()}<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">${S.products.map(p=>{const sl=SLOT[p.slot];return `<article class="card !p-0 overflow-hidden hover:-translate-y-1 hover:shadow-xl transition"><div class="relative h-40 grid place-items-center" style="background:linear-gradient(135deg,${p.c}44,${p.c}12)">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" class="h-full w-full object-cover">`:ART(p.kind,p.c)}<span class="pill absolute top-3 left-3 ${sl[1]}">${sl[0]}</span>${p.sealed?'<span class="pill absolute top-3 right-3 bg-ink text-white">미개봉</span>':''}</div><div class="p-5"><p class="text-xs text-slate-400 truncate">${esc(p.brand||'브랜드 미입력')}</p><h3 class="font-semibold truncate mt-0.5">${esc(p.name)}</h3><p class="text-xs text-slate-500">${esc(p.form)}</p><p class="text-sm text-slate-600 border-t border-slate-100 mt-3 pt-3"><span class="font-semibold text-ink">주요 성분</span> ${esc(p.ings)}</p></div></article>`}).join('')}</div>`},
 
 conflict(){const c=confAll();return head('성분 교차 진단',c.length?`내 화장대에서 ${c.length}건의 주의 조합을 찾았어요.`:'충돌하는 조합이 없어요.')+`<div class="space-y-4">${c.map(r=>`<article class="card"><div class="flex items-center gap-2"><span class="pill ${r[2]==='high'?'bg-rose-50 text-rose-600':'bg-amber-50 text-amber-700'}">${r[2]==='high'?'위험':'주의'}</span><h3 class="font-bold">${r[3]}</h3></div><p class="text-sm text-slate-600 mt-3 leading-relaxed">${r[4]}</p><div class="mt-4 rounded-xl bg-slate-50 p-4 text-sm"><span class="font-semibold">이렇게 쓰세요</span><p class="text-slate-600 mt-1">${r[5]}</p></div></article>`).join('')}
 <article class="card"><div class="flex items-center gap-2"><span class="pill bg-emerald-50 text-emerald-700">안전</span><h3 class="font-bold">판테놀 + 세라마이드</h3></div><p class="text-sm text-slate-600 mt-3 leading-relaxed">장벽 강화와 수분 진정에 시너지가 나는 조합이라 매일 함께 써도 좋아요.</p></article></div>`},
 
-expiry(){const l=[...S.products].sort((a,b)=>left(a)-left(b));return head('유통기한·산화 관리','개봉일과 권장 사용 기간을 기준으로 계산해요.')+`<div class="card !p-2 sm:!p-3"><ul class="divide-y divide-slate-100">${l.map(p=>{const r=left(p),w=Math.min(100,p.opened/p.pao*100),bad=r<=45;return `<li class="p-3 sm:p-4"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><p class="font-semibold truncate">${esc(p.name)}</p><p class="text-xs text-slate-500 mt-0.5">개봉 후 ${p.opened}일 · 권장 ${Math.round(p.pao/30)}개월</p></div><span class="pill shrink-0 ${bad?'bg-amber-50 text-amber-700':'bg-slate-100 text-slate-600'}">D-${r}</span></div><div class="h-1.5 rounded-full bg-slate-100 mt-3 overflow-hidden"><div class="h-full rounded-full ${bad?'bg-amber-500':'bg-brand'}" style="width:${w}%"></div></div></li>`}).join('')}</ul></div><p class="mt-4 text-sm text-slate-500 rounded-2xl bg-white border border-slate-200/70 p-4">비타민C와 레티놀 제품은 직사광선을 피해 서늘한 곳이나 냉장 보관하고, 개봉 후 6개월 안에 사용하는 것을 권장해요.</p>`},
+expiry(){const l=[...S.products].sort((a,b)=>left(a)-left(b));return head('유통기한·산화 관리','개봉일과 권장 사용 기간을 기준으로 계산해요.')+`<div class="card !p-2 sm:!p-3"><ul class="divide-y divide-slate-100">${l.map(p=>{const r=left(p),w=Math.min(100,p.opened/p.pao*100),bad=r<=45;return `<li class="p-3 sm:p-4"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><p class="font-semibold truncate">${esc(p.name)}</p><p class="text-xs text-slate-500 mt-0.5">${p.sealed?'미개봉':'개봉 후 '+p.opened+'일'} · 권장 ${Math.round(p.pao/30)}개월</p></div><span class="pill shrink-0 ${bad?'bg-amber-50 text-amber-700':'bg-slate-100 text-slate-600'}">${p.sealed?'미개봉':'D-'+r}</span></div><div class="h-1.5 rounded-full bg-slate-100 mt-3 overflow-hidden"><div class="h-full rounded-full ${bad?'bg-amber-500':'bg-brand'}" style="width:${w}%"></div></div></li>`}).join('')}</ul></div><p class="mt-4 text-sm text-slate-500 rounded-2xl bg-white border border-slate-200/70 p-4">비타민C와 레티놀 제품은 직사광선을 피해 서늘한 곳이나 냉장 보관하고, 개봉 후 6개월 안에 사용하는 것을 권장해요.</p>`},
 
 weather(){const m=S.wx||'live',live=m==='live',w=wxNow();
 const sg=`<div class="flex flex-wrap items-center gap-3 mb-5"><div class="inline-flex flex-wrap rounded-xl bg-slate-200/60 p-1" role="group" aria-label="날씨 보기">${[['live','실시간'],['sunny','맑음'],['rain','비'],['snow','눈'],['dust','미세먼지']].map(([k,l])=>`<button data-w="${k}" aria-pressed="${m===k}" class="px-4 py-2 rounded-lg text-sm font-semibold transition ${m===k?'bg-white shadow-sm text-ink':'text-slate-500'}">${l}</button>`).join('')}</div>${live?`<button data-act="wxr" class="btn-g !py-2">${ic('clock','w-4 h-4')}새로고침</button>`:'<span class="text-xs text-slate-500">미리보기 모드 · 실제 날씨가 아니에요</span>'}</div>`;
@@ -283,7 +291,7 @@ sleep(){const all=S.products,z=sleeping(),act=all.filter(p=>p.idle<30),tot=all.r
 <div class="inline-flex rounded-xl bg-slate-200/60 p-1" role="group" aria-label="제품 보기">${seg.map(x=>`<button data-sf="${x[0]}" aria-pressed="${slF===x[0]}" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition ${slF===x[0]?'bg-white shadow-sm text-ink':'text-slate-500'}">${x[1]} <span class="text-xs opacity-70">${x[2]}</span></button>`).join('')}</div>
 <div class="rounded-2xl bg-slate-50 p-4 space-y-3" aria-live="polite"><div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-semibold">${n?`${n}개 선택 · ${won(cv)}`:'다시 쓰거나 정리할 제품을 선택하세요'}</p><div class="flex gap-2"><button data-act="selsleep" class="btn-g !py-1.5 !px-3 !text-xs">잠든 제품 모두 선택</button><button data-act="selclear" class="btn-g !py-1.5 !px-3 !text-xs ${bt}" ${dis}>선택 해제</button></div></div>
 <div class="flex flex-wrap gap-2"><button data-act="sluse" class="btn-p !py-2 ${bt}" ${dis}>오늘 사용했어요</button><button data-act="slsell" class="btn-g !py-2 ${bt}" ${dis}>중고로 판매</button><button data-act="slshare" class="btn-g !py-2 ${bt}" ${dis}>나눔</button><button data-act="sltrash" class="btn-g !py-2 ${bt}" ${dis}>버리기</button></div>${n?`<p class="text-xs text-slate-500">중고로 팔면 약 ${won(est)} 회수 예상 (제품가의 40%로 가정한 예시)</p>`:''}</div>
-<ul class="divide-y divide-slate-100">${list.map(p=>{const sl=p.idle>=30,on=sel.includes(p.id);return `<li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${on?'bg-brand/5 rounded-xl px-2 -mx-2':''}"><label class="flex items-center gap-3 flex-1 min-w-[12rem] cursor-pointer"><input type="checkbox" data-sel="${p.id}" ${on?'checked':''} class="w-5 h-5 accent-[#F0476F] shrink-0" aria-label="${esc(p.name)} 선택"><span class="w-11 h-11 rounded-xl grid place-items-center shrink-0 [&_svg]:h-8 [&_svg]:w-8" style="background:${p.c}26">${ART(p.kind,p.c)}</span><span class="min-w-0"><span class="block text-sm font-semibold truncate">${esc(p.name)}</span><span class="block text-xs text-slate-500">${TAG[p.tag]} · ${p.idle?p.idle+'일째 미사용':'오늘 사용'} · ${won(p.price)}</span></span></label><select data-idle="${p.id}" aria-label="${esc(p.name)} 마지막 사용 시기" class="inp !w-auto !py-1.5 !px-2 !text-xs">${IDLE.map(x=>`<option value="${x[0]}" ${near(p.idle)===x[0]?'selected':''}>마지막 사용 ${x[1]}</option>`).join('')}</select><span class="pill shrink-0 ${sl?'bg-rose-50 text-rose-600':'bg-emerald-50 text-emerald-700'}">${sl?'잠든 제품':'사용 중'}</span></li>`}).join('')||`<li class="py-8 text-center text-sm text-slate-500">${slF==='sleep'?'잠든 제품이 없어요.':'표시할 제품이 없어요.'}</li>`}</ul></section>
+<ul class="divide-y divide-slate-100">${list.map(p=>{const sl=p.idle>=30&&!p.sealed,on=sel.includes(p.id);return `<li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${on?'bg-brand/5 rounded-xl px-2 -mx-2':''}"><label class="flex items-center gap-3 flex-1 min-w-[12rem] cursor-pointer"><input type="checkbox" data-sel="${p.id}" ${on?'checked':''} class="w-5 h-5 accent-[#F0476F] shrink-0" aria-label="${esc(p.name)} 선택"><span class="w-11 h-11 rounded-xl grid place-items-center shrink-0 [&_svg]:h-8 [&_svg]:w-8 overflow-hidden" style="background:${p.c}26">${p.img?`<img src="${esc(p.img)}" alt="" class="w-full h-full object-cover">`:ART(p.kind,p.c)}</span><span class="min-w-0"><span class="block text-sm font-semibold truncate">${esc(p.name)}</span><span class="block text-xs text-slate-500">${TAG[p.tag]} · ${p.sealed?'미개봉':p.idle?p.idle+'일째 미사용':'오늘 사용'} · ${won(p.price)}</span></span></label><select data-idle="${p.id}" aria-label="${esc(p.name)} 마지막 사용 시기" class="inp !w-auto !py-1.5 !px-2 !text-xs">${IDLE.map(x=>`<option value="${x[0]}" ${near(p.idle)===x[0]?'selected':''}>마지막 사용 ${x[1]}</option>`).join('')}</select><span class="pill shrink-0 ${sl?'bg-rose-50 text-rose-600':'bg-emerald-50 text-emerald-700'}">${p.sealed?'미개봉':sl?'잠든 제품':'사용 중'}</span></li>`}).join('')||`<li class="py-8 text-center text-sm text-slate-500">${slF==='sleep'?'잠든 제품이 없어요.':'표시할 제품이 없어요.'}</li>`}</ul></section>
 <aside class="space-y-4">${mini('전체 화장대 금액',won(tot))}${mini('잠든 제품 비율',pc+'%')}${mini('가장 오래 방치된 제품',old?esc(old.name)+' · '+old.idle+'일':'-')}
 <div class="card !p-5 space-y-3"><div class="flex items-center justify-between"><h3 class="font-bold">정리 내역</h3><span class="pill bg-emerald-50 text-emerald-700">${arc.length}개</span></div>${arc.length?`<p class="text-sm text-slate-600">중고 판매 예상 회수액 <b class="text-ink">${won(got)}</b></p><ul class="divide-y divide-slate-100">${arc.slice(-5).reverse().map(a=>{const i=arc.indexOf(a);return `<li class="flex items-center gap-2 py-2.5"><span class="min-w-0 flex-1"><span class="block text-sm font-semibold truncate">${esc(a.p.name)}</span><span class="block text-xs text-slate-500">${HOW[a.how]} · ${won(a.p.price)}</span></span><button data-undo="${i}" class="btn-g !py-1.5 !px-3 !text-xs">되돌리기</button></li>`}).join('')}</ul>`:'<p class="text-sm text-slate-500">정리한 제품이 아직 없어요. 안 쓰는 제품을 선택해서 중고·나눔으로 정리해 보세요.</p>'}</div>
 <button data-tab="pet" class="btn-p w-full">오늘 쓴 제품 체크하러 가기</button></aside></div>`},
@@ -298,6 +306,11 @@ return head('피부 키우기','오늘 쓴 제품을 체크하고 루틴을 지�
 ${diagHTML()}
 <div><p class="text-sm font-semibold mb-2">뱃지</p><div class="flex flex-wrap gap-2">${B.map(b=>`<span class="pill !px-3 !py-1.5 ${b[1]?'bg-amber-100 text-amber-800':'bg-slate-100 text-slate-400'}">${b[0]}</span>`).join('')}</div></div>
 <div class="flex flex-wrap gap-2"><button data-act="done" class="btn-p flex-1" ${S.lastDone?'disabled':''}>${S.lastDone?'오늘 루틴 완료':'오늘 루틴 완료하기'}</button><button data-act="next" class="btn-g">다음 날 (데모)</button><button data-act="reset" class="btn-g">초기화</button></div></section></div>`},
+
+my(){const u=SES,sw=on=>`<span class="w-10 h-6 rounded-full p-0.5 transition shrink-0 ${on?'bg-brand':'bg-slate-300'}"><span class="block w-5 h-5 rounded-full bg-white transition ${on?'translate-x-4':''}"></span></span>`,
+ row=(l,sub,at,right)=>`<button ${at} class="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-slate-50 rounded-xl"><span class="min-w-0"><span class="block text-sm font-semibold">${l}</span>${sub?`<span class="block text-xs text-slate-500 mt-0.5">${sub}</span>`:''}</span>${right||'<span class="text-slate-300 text-lg" aria-hidden="true">›</span>'}</button>`;
+ return head('마이페이지','내 정보와 설정을 관리해요.')+`<div class="space-y-4 max-w-xl"><section class="card flex items-center gap-4"><div class="w-14 h-14 rounded-full bg-brand/10 text-brand grid place-items-center text-xl font-bold shrink-0">${esc((S.name||'?')[0])}</div><div class="min-w-0 flex-1"><p class="font-bold truncate">${u?esc(S.name):'로그인이 필요해요'}</p><p class="text-sm text-slate-500 truncate">${u?esc(PROV[u.provider]||'')+(u.sim?' (시뮬레이션)':'')+(u.email?' · '+esc(u.email):'')+(S.skin?' · '+S.skin+' 피부':''):'로그인하면 내 화장대를 만들 수 있어요'}</p></div>${u?'':'<button data-act="openLogin" class="btn-p !py-2">로그인</button>'}</section>
+<section class="card !p-2 divide-y divide-slate-100">${row('요금제·구독',S.sub.plan==='free'?'Free 이용 중 · Plus 7일 무료 체험':'Plus 이용 중','data-tab="plan"')}${row('피부 프로필 수정',S.skin?S.skin+' 피부':'피부 타입 설정하기','data-act="onb"')}${row('AI 챗봇 설정',gkey()?'Gemini 연결됨':'Gemini 연결 안 됨','data-tab="chat"')}${row('다크 모드','','data-act="theme" role="switch" aria-checked="'+!!S.dark+'"',sw(S.dark))}${row('캐릭터 알림','다른 화면에서 캐릭터가 말을 걸어요','data-act="ctog" role="switch" aria-checked="'+(S.pet.cameo!==false)+'"',sw(S.pet.cameo!==false))}${row('날씨 의상 자동 입기','','data-act="otog" role="switch" aria-checked="'+(S.pet.outfit!==false)+'"',sw(S.pet.outfit!==false))}</section>${u?'<button data-act="logout" class="btn-g w-full">로그아웃</button>':''}</div>`},
 
 plan(){const sub=S.sub,paid=sub.plan!=='free',yr=S.billV==='year',pr=PRICE[S.billV],per=yr?'년':'월',fd=d=>new Date(d).toLocaleDateString('ko-KR',{month:'long',day:'numeric'});
 const li=(t,soon)=>`<li class="flex gap-2 text-sm">${ic('check','w-4 h-4 text-emerald-500 mt-0.5 shrink-0')}<span>${t}${soon?' <span class="pill bg-slate-100 text-slate-500 !px-2">출시 예정</span>':''}</span></li>`;
@@ -315,7 +328,7 @@ return head('요금제·구독','무료로 시작하고, 더 필요할 때 Plus�
 <section class="card overflow-x-auto"><h3 class="font-bold mb-3">플랜 비교</h3><table class="w-full text-sm min-w-[22rem]"><thead><tr class="text-left text-xs text-slate-500"><th class="pb-2 font-semibold">기능</th><th class="pb-2 px-3 text-center font-semibold">Free</th><th class="pb-2 pl-3 text-center font-semibold">Plus</th></tr></thead><tbody>${row('등록 가능한 제품',FREE_P+'개','무제한')}${row('AI 챗봇 질문','하루 '+FREE_Q+'회','무제한')}${row('캐릭터 악세서리','별로 구매','전부 무료')}${row('성분 충돌 진단','✓','✓')}${row('부산 실시간 날씨 루틴','✓','✓')}${row('전문의 검수 리포트','-','출시 예정')}</tbody></table></section>
 <section class="card space-y-1"><h3 class="font-bold mb-2">자주 묻는 질문</h3>${[['무료 체험은 어떻게 되나요?','처음 구독하면 7일 동안 무료예요. 체험 기간 안에 해지하면 요금이 청구되지 않아요.'],['언제든 해지할 수 있나요?','네, 요금제 탭에서 언제든 해지할 수 있어요.'],['해지하면 내 데이터는 어떻게 되나요?','등록한 제품과 캐릭터는 그대로 유지돼요. 다만 무료 한도('+FREE_P+'개)를 넘으면 새 제품은 등록할 수 없어요.']].map(f=>`<details class="border-t border-slate-100 py-3"><summary class="cursor-pointer text-sm font-semibold">${f[0]}</summary><p class="text-sm text-slate-500 mt-2 leading-relaxed">${f[1]}</p></details>`).join('')}</section></div>`},
 
-chat(){return head('AI 피부 챗봇','성분 궁합, 레이어링, 피부 고민을 물어보세요.',chatPill())+`<section class="card !p-0 overflow-hidden"><div id="msgs" class="h-[26rem] overflow-y-auto p-5 space-y-3 bg-slate-50/60">${chat.map(m=>m.r==='ai'?`<div class="flex gap-2.5"><div class="w-8 h-8 rounded-full bg-brand text-white text-xs font-bold grid place-items-center shrink-0">AI</div><p class="bg-white border border-slate-200/70 rounded-2xl rounded-tl-md px-4 py-3 text-sm leading-relaxed max-w-lg whitespace-pre-line">${esc(m.t)}</p></div>`:`<div class="flex justify-end"><p class="bg-brand text-white rounded-2xl rounded-tr-md px-4 py-3 text-sm leading-relaxed max-w-lg">${esc(m.t)}</p></div>`).join('')}</div>
+chat(){return head('AI 피부 챗봇','성분 궁합, 레이어링, 피부 고민을 물어보세요.',chatPill())+aiCard()+`<section class="card !p-0 overflow-hidden"><div id="msgs" class="h-[26rem] overflow-y-auto p-5 space-y-3 bg-slate-50/60">${chat.map(m=>m.r==='ai'?`<div class="flex gap-2.5"><div class="w-8 h-8 rounded-full bg-brand text-white text-xs font-bold grid place-items-center shrink-0">AI</div><p class="bg-white border border-slate-200/70 rounded-2xl rounded-tl-md px-4 py-3 text-sm leading-relaxed max-w-lg whitespace-pre-line">${esc(m.t)}</p></div>`:`<div class="flex justify-end"><p class="bg-brand text-white rounded-2xl rounded-tr-md px-4 py-3 text-sm leading-relaxed max-w-lg">${esc(m.t)}</p></div>`).join('')}</div>
 <div class="p-4 border-t border-slate-100 space-y-3"><p class="text-xs font-semibold text-slate-400">내 화장대·피부 데이터로 답해요</p><div class="flex gap-2 overflow-x-auto pb-2">${DYN.map(c=>c[0]).map(q=>`<button data-q="${q}" class="pill shrink-0 whitespace-nowrap !px-3.5 !py-2 bg-brand/10 text-brand hover:bg-brand/20">${q}</button>`).join('')}</div><p class="text-xs font-semibold text-slate-400">자주 묻는 질문</p><div class="flex gap-2 overflow-x-auto pb-2">${CHAT.map(c=>c[0]).map(q=>`<button data-q="${q}" class="pill shrink-0 whitespace-nowrap !px-3.5 !py-2 bg-slate-100 text-slate-600 hover:bg-brand/10 hover:text-brand">${q}</button>`).join('')}</div>
 <form id="chatForm" class="flex gap-2"><input id="chatIn" class="inp" placeholder="궁금한 성분이나 피부 고민을 입력하세요" aria-label="메시지 입력" autocomplete="off"><button class="btn-p shrink-0" aria-label="전송">${ic('send','w-4 h-4')}</button></form>
 <p class="text-xs text-slate-400">참고용 정보이며 피부과 진료를 대체하지 않아요.</p></div></section>`}};
@@ -392,8 +405,120 @@ let slF='all',sel=[];
 const FREE_Q=5,FREE_P=10,PRICE={month:3900,year:39000};let cancelAsk=false;
 function chatLeft(){if(S.sub.plan!=='free')return 99;const d=new Date().toDateString();if(S.chatDay!==d){S.chatDay=d;S.chatN=0}return FREE_Q-S.chatN}
 const chatPill=()=>S.sub.plan!=='free'?'<span class="pill bg-brand text-white">PLUS 무제한</span>':`<button data-tab="plan" class="pill bg-slate-100 text-slate-600 hover:bg-brand/10 hover:text-brand">오늘 남은 질문 ${chatLeft()}/${FREE_Q} · 업그레이드</button>`;
-function ask(q){chat.push({r:'me',t:q});if(!chatLeft()){chat.push({r:'ai',t:'오늘 무료 질문 '+FREE_Q+'회를 모두 사용했어요. 요금제 탭에서 Plus로 업그레이드하면 무제한으로 질문할 수 있어요.'});render();return}S.chatN++;render();setTimeout(()=>{chat.push({r:'ai',t:answer(q)});render()},500)}
+async function ask(q){chat.push({r:'me',t:q});if(!chatLeft()){chat.push({r:'ai',t:'오늘 무료 질문 '+FREE_Q+'회를 모두 사용했어요. 요금제 탭에서 Plus로 업그레이드하면 무제한으로 질문할 수 있어요.'});render();return}S.chatN++;
+ const modes=[aiUp===true?'proxy':'',gkey()?'key':''].filter(Boolean);
+ if(!modes.length){render();setTimeout(()=>{chat.push({r:'ai',t:answer(q)});render()},500);return}
+ const hist=chat.slice(0,-1).filter((m,i)=>!(i===0&&m.r==='ai')).slice(-8).map(m=>({role:m.r==='ai'?'model':'user',parts:[{text:m.t}]}));
+ const payload={systemInstruction:{parts:[{text:SYS()}]},contents:[...hist,{role:'user',parts:[{text:q}]}],generationConfig:{temperature:.6,maxOutputTokens:700}};
+ chat.push({r:'ai',t:'답변을 만드는 중…',pending:true});render();let err='';
+ for(const m of modes){try{const t=await aiStream(payload,txt=>{chat[chat.length-1].t=txt;const el=document.querySelector('#msgs > div:last-child p'),b=$('#msgs');if(el)el.textContent=txt;if(b)b.scrollTop=b.scrollHeight},m==='proxy');
+   chat[chat.length-1]={r:'ai',t:(t||'').trim()||answer(q)};render();return}
+  catch(e){err=String(e.message||e).slice(0,80);if(m==='proxy')aiUp=false;chat[chat.length-1]={r:'ai',t:'답변을 만드는 중…',pending:true}}}
+ chat[chat.length-1]={r:'ai',t:answer(q)+'\n\n(AI 연결에 실패해서 기본 답변을 보여드려요: '+err+')'};render()}
 function payOpen(){const yr=S.billV==='year';$('#payInfo').innerHTML=`<p class="font-semibold">Plus ${yr?'연간':'월간'} 플랜</p><p class="text-slate-600">7일 무료 체험 후 ${won(PRICE[S.billV])}${yr?' / 년':' / 월'}</p>`;$('#payDlg').showModal()}
+const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+const KO={kakao:'카카오',naver:'네이버',google:'구글'},GREET='안녕하세요! 스킨클래시 AI 어드바이저예요. 내 화장대와 피부 데이터를 바탕으로 답해드려요. 아래 질문을 눌러보세요.';
+const socialButtons=()=>`<div class="space-y-2.5">
+<button type="button" data-social="kakao" class="w-full flex items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-semibold transition hover:brightness-95" style="background:#FEE500;color:#191919"><svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 4C6.9 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 6l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.3 0 .6.1.9.1 5.1 0 9-3.2 9-7.1S17.1 4 12 4z"/></svg>카카오톡으로 계속하기</button>
+<button type="button" data-social="naver" class="w-full flex items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-semibold text-white transition hover:brightness-95" style="background:#03C75A"><span class="w-5 text-center font-black text-base leading-none" aria-hidden="true">N</span>네이버로 계속하기</button>
+<button type="button" data-social="google" class="w-full flex items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-semibold transition hover:brightness-95" style="background:#fff;color:#1F1F1F;border:1px solid #dadce0"><span class="w-5 text-center font-black text-base leading-none" style="color:#4285F4" aria-hidden="true">G</span>구글로 계속하기</button></div>`;
+function signIn(u){save();SES=u;try{localStorage.setItem('sc_session',JSON.stringify(u))}catch(e){}S=loadS();ob={open:false,step:0,type:S.skin||'',cs:[...(S.concerns||[])],name:u.uid==='demo'?'':(u.name||'')};chat=[{r:'ai',t:GREET}];tab='home';if($('#loginDlg').open)$('#loginDlg').close();render();toast((PROV[u.provider]||'')+' 계정으로 로그인했어요')}
+function signOut(){save();SES=null;try{localStorage.removeItem('sc_session')}catch(e){}S=loadS();ob={open:false,step:0,type:'',cs:[],name:''};chat=[{r:'ai',t:GREET}];tab='home';render();toast('로그아웃했어요')}
+function googleLogin(){if(!window.google||!google.accounts){toast('구글 로그인을 준비하는 중이에요. 잠시 후 다시 눌러 주세요');return}
+ google.accounts.oauth2.initTokenClient({client_id:AUTH.google,scope:'openid email profile',callback:async r=>{if(!r||r.error){toast('구글 로그인이 취소됐거나 실패했어요');return}
+  try{const u=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}}).then(x=>x.json());signIn({uid:'google_'+u.sub,name:u.name||u.email||'구글 사용자',email:u.email,provider:'google'})}catch(e){toast('구글 계정 정보를 가져오지 못했어요')}}}).requestAccessToken()}
+let nvr=null;
+function naverInit(){if(!AUTH.naver||!window.naver)return;nvr=new naver.LoginWithNaverId({clientId:AUTH.naver,callbackUrl:CB,isPopup:false,loginButton:{color:'green',type:1,height:40}});nvr.init();
+ if(location.hash.includes('access_token'))nvr.getLoginStatus(ok=>{if(ok){signIn({uid:'naver_'+(nvr.user.getId()||nvr.user.getEmail()),name:nvr.user.getName()||nvr.user.getNickName()||'네이버 사용자',email:nvr.user.getEmail(),provider:'naver'});history.replaceState(null,'',location.pathname)}else toast('네이버 로그인에 실패했어요')})}
+async function kakaoCallback(){const q=new URLSearchParams(location.search);if(q.get('state')!=='kakao'||!q.get('code'))return;
+ try{const t=await fetch('https://kauth.kakao.com/oauth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=utf-8'},body:new URLSearchParams({grant_type:'authorization_code',client_id:AUTH.kakao,redirect_uri:CB,code:q.get('code')})}).then(r=>r.json());
+  if(!t.access_token)throw 0;const u=await fetch('https://kapi.kakao.com/v2/user/me',{headers:{Authorization:'Bearer '+t.access_token}}).then(r=>r.json());
+  const nm=(u.kakao_account&&u.kakao_account.profile&&u.kakao_account.profile.nickname)||(u.properties&&u.properties.nickname)||'카카오 사용자';
+  history.replaceState(null,'',location.pathname);signIn({uid:'kakao_'+u.id,name:nm,provider:'kakao'})}catch(e){history.replaceState(null,'',location.pathname);toast('카카오 로그인에 실패했어요. 키와 Redirect URI 설정을 확인해 주세요')}}
+function socialStart(p){if(!AUTH[p]){openLogin('sim',p);return}
+ try{if(p==='google')googleLogin();
+  else if(p==='kakao')location.href='https://kauth.kakao.com/oauth/authorize?client_id='+encodeURIComponent(AUTH.kakao)+'&redirect_uri='+encodeURIComponent(CB)+'&response_type=code&scope=profile_nickname&state=kakao';
+  else{const b=document.getElementById('naverIdLogin_loginButton');if(b)b.click();else toast('네이버 로그인을 준비하는 중이에요. 잠시 후 다시 눌러 주세요')}}catch(e){toast('로그인을 시작하지 못했어요. 키와 등록 주소를 확인해 주세요')}}
+function authBoot(){probeAI();if(AUTH.google)loadScript('https://accounts.google.com/gsi/client').catch(()=>{});
+ if(AUTH.naver)loadScript('https://static.nid.naver.com/js/naveridlogin_js_sdk_2.0.2.js').then(naverInit).catch(()=>{});
+ if(AUTH.kakao)kakaoCallback();
+ if(location.hash==='#login'&&!SES){openLogin();history.replaceState(null,'',location.pathname+location.search)}}
+const gated=()=>!SES&&!['plan','chat','weather','my'].includes(tab);
+const gateHTML=()=>`<section class="card text-center py-12 max-w-lg mx-auto space-y-5"><div class="mx-auto w-16 h-16 rounded-2xl bg-brand/10 text-brand grid place-items-center">${ic('bottle','w-8 h-8')}</div><div><h2 class="text-xl font-bold">로그인하고 내 화장대를 만들어보세요</h2><p class="text-sm text-slate-500 mt-2 leading-relaxed">내가 가진 제품만 등록하면 성분 충돌, 유통기한, 잠든 돈을 한눈에 관리해요.</p></div><button data-act="openLogin" class="btn-p w-full !py-3.5">이메일로 로그인 · 회원가입</button><div class="flex items-center gap-3 text-xs text-slate-400"><span class="h-px flex-1 bg-slate-200"></span>또는<span class="h-px flex-1 bg-slate-200"></span></div><div class="text-left">${socialButtons()}</div><button data-act="demo" class="btn-g w-full">박가은 데모 계정으로 체험하기</button></section>`;
+const emptyCard=()=>`<section class="card petbg flex flex-wrap items-center gap-4"><div class="flex-1 min-w-[12rem]"><p class="font-bold">첫 화장품을 등록해 보세요</p><p class="text-sm text-slate-600 mt-1">사진을 찍거나 직접 입력하면 성분 충돌과 유통기한을 바로 분석해요.</p></div><button data-act="ocr" class="btn-p">${ic('camera','w-4 h-4')}카메라로 등록</button><button data-act="openAdd" class="btn-g">직접 입력</button></section>`;
+const GR=[['home','홈','home',['home']],['vanity','화장대','bottle',['vanity','conflict','expiry','sleep']],['routine','루틴','sun',['weather','pet']],['chat','AI 상담','chat',['chat']],['my','MY','user',['my','plan']]];
+const SUBN={vanity:'나의 화장대',conflict:'성분 진단',expiry:'유통기한',sleep:'잠든 돈',weather:'날씨 루틴',pet:'피부 키우기',my:'마이',plan:'요금제'};
+const grp=t=>GR.find(g=>g[3].includes(t));let GL={};
+const subnav=()=>{const g=grp(tab);return g&&g[3].length>1?`<nav class="lg:hidden -mx-4 px-4 mb-4 flex gap-2 overflow-x-auto" aria-label="${g[1]} 하위 메뉴">${g[3].map(t=>`<button data-tab="${t}" ${t===tab?'aria-current="page"':''} class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${t===tab?'bg-brand text-white':'bg-white text-slate-600 border border-slate-200/70'}">${SUBN[t]}</button>`).join('')}</nav>`:''};
+let camStream=null,shot='',addDraft={img:'',form:'',ings:''},obfList=[];
+async function camStart(){const v=$('#camVideo'),er=$('#camErr');er.textContent='';
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){const x=new Error('insecure');x.name='Insecure';throw x}
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});v.srcObject=camStream;await v.play()}
+ catch(e){const n=e&&e.name;er.textContent=n==='Insecure'?'지금 주소(파일로 직접 열기)에서는 브라우저가 카메라를 막아요. 배포한 https 주소로 열거나, 폴더에서 터미널로 python3 -m http.server 8000 을 실행한 뒤 http://localhost:8000/dashboard.html 로 접속해 주세요. 그동안은 아래 \'카메라 앱으로 찍기\'를 쓸 수 있어요.':n==='NotAllowedError'||n==='SecurityError'?'카메라 권한이 꺼져 있어요. 주소창 왼쪽 아이콘이나 브라우저 설정 > 웹사이트 > 카메라에서 이 사이트를 \'허용\'으로 바꿔 주세요.':n==='NotFoundError'||n==='OverconstrainedError'?'연결된 카메라를 찾을 수 없어요.':n==='NotReadableError'?'다른 앱이 카메라를 쓰고 있어요. 다른 앱을 닫고 다시 시도해 주세요.':'카메라를 켤 수 없어요. 아래 \'카메라 앱으로 찍기\'를 이용해 주세요.'}}
+function camStop(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const v=$('#camVideo');if(v)v.srcObject=null}
+function camShow(prev){$('#camImg').classList.toggle('hidden',!prev);$('#camLive').classList.toggle('hidden',prev);$('#camPrev').classList.toggle('hidden',!prev);if(prev)$('#camImg').src=shot}
+function camOpen(){shot='';camShow(false);$('#camErr').textContent='';$('#camDlg').showModal();camStart()}
+function snap(src,w,h){const c=document.createElement('canvas'),r=Math.min(1,640/Math.max(w,h));c.width=Math.round(w*r);c.height=Math.round(h*r);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
+function drawDraft(){const d=addDraft;$('#fPhoto').innerHTML=d.img?`<div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3"><img src="${esc(d.img)}" alt="제품 사진" class="w-16 h-16 rounded-xl object-cover bg-white"><span id="fStat" class="flex-1 text-xs text-slate-500">사진이 등록됐어요</span><button type="button" data-act="photodel" class="text-xs text-slate-500 underline shrink-0">삭제</button></div>`:`<button type="button" data-act="ocr" class="btn-g w-full !py-2.5">${ic('camera','w-4 h-4')}카메라로 사진 찍어 등록</button>`}
+const tagOf=t=>/retinol|retinyl|레티놀/i.test(t)?'retinol':/ascorb|vitamin c|비타민 ?c/i.test(t)?'vitc':/glycolic|salicylic|lactic acid|mandelic|gluconolactone|aha|bha/i.test(t)?'acid':'none';
+const gkey=()=>{let k='';try{k=localStorage.getItem('sc_gemini')||''}catch(e){}return k||AUTH.gemini||''};
+const GEM_MODEL='gemini-2.5-flash',AI_URL=AUTH.aiProxy||'/api/chat';
+let aiUp=null;
+async function gem(body){const px=aiUp===true,r=await fetch(px?AI_URL+'?stream=0':'https://generativelanguage.googleapis.com/v1beta/models/'+GEM_MODEL+':generateContent',{method:'POST',headers:px?{'Content-Type':'application/json'}:{'Content-Type':'application/json','x-goog-api-key':gkey()},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('')}
+async function probeAI(){if(aiUp!==null)return;try{const r=await fetch(AI_URL);const j=r.ok?await r.json():null;aiUp=!!(j&&j.ok)}catch(e){aiUp=false}if(tab==='chat')render()}
+async function aiStream(payload,onText,viaProxy){const r=await fetch(viaProxy?AI_URL:'https://generativelanguage.googleapis.com/v1beta/models/'+GEM_MODEL+':streamGenerateContent?alt=sse',{method:'POST',headers:viaProxy?{'Content-Type':'application/json'}:{'Content-Type':'application/json','x-goog-api-key':gkey()},body:JSON.stringify(payload)});
+ if(!r.ok){let m=r.status;try{const j=await r.json();m=(j.error&&j.error.message)||m}catch(e){}throw new Error(m)}
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='';
+ for(;;){const x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});const ls=buf.split('\n');buf=ls.pop();
+  for(let ln of ls){ln=ln.trim();if(!ln.startsWith('data:'))continue;const js=ln.slice(5).trim();if(!js||js==='[DONE]')continue;
+   try{const j=JSON.parse(js),t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');if(t){full+=t;onText(full)}}catch(e){}}}
+ return full}
+const SYS=()=>{const w=wxNow();return '너는 SkinClash 앱의 피부 케어 AI 어드바이저야. 한국어로 친근하고 간결하게(최대 6문장) 답해. 아래 사용자 데이터를 근거로 답하고 데이터에 없는 것은 추측하지 마. 의학적 진단은 하지 말고, 증상이 심하면 피부과 진료를 권해. 사용자 데이터(JSON): '+JSON.stringify({피부타입:S.skin,고민:S.concerns,화장대:S.products.map(p=>({이름:p.name,브랜드:p.brand,성분:p.ings,주요성분:TAG[p.tag],사용시간:p.slot,미사용일:p.idle,기한까지남은일:left(p),미개봉:!!p.sealed})),충돌조합:confAll().map(r=>r[3]),오늘날씨:w?{날씨:wlabel(w.code),기온:w.t,습도:w.h,자외선:w.uv,초미세먼지:w.pm25}:null})};
+async function analyze(url){const t=await gem({contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:url.split(',')[1]}},{text:'이 사진 속 화장품의 브랜드, 제품명, 제형(예: 세럼, 크림), 보이는 주요 성분을 한국어로 JSON으로만 답해. 형식: {"brand":"","name":"","form":"","ingredients":"","tag":"retinol|vitc|acid|none"} (tag: 레티놀 계열이면 retinol, 비타민C면 vitc, AHA/BHA/PHA 각질제거면 acid, 아니면 none). 알 수 없으면 빈 문자열.'}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}});return JSON.parse(t)}
+async function aiFill(url){const st=()=>$('#fStat');if(st())st().textContent='AI가 제품을 분석하는 중…';
+ try{const r=await analyze(url);if(r.name&&!$('#fName').value)$('#fName').value=r.name;if(r.brand&&!$('#fBrand').value)$('#fBrand').value=r.brand;if(['retinol','vitc','acid','none'].includes(r.tag))$('#fTag').value=r.tag;addDraft.form=r.form||'';addDraft.ings=r.ingredients||'';if(st())st().textContent=r.name?'AI가 제품 정보를 채웠어요. 맞는지 확인해 주세요':'제품을 알아보지 못했어요. 직접 입력해 주세요'}catch(e){if(st())st().textContent='자동 인식에 실패했어요. 직접 입력해 주세요'}}
+async function obfSearch(q){const j=await fetch('https://world.openbeautyfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=6&fields=product_name,brands,image_front_small_url,ingredients_text').then(r=>r.json());return(j.products||[]).filter(p=>p.product_name)}
+function addProduct(){if(!SES){toast('로그인 후 등록할 수 있어요');return}
+ if(S.sub.plan==='free'&&S.products.length>=FREE_P){$('#addDlg').close();toast('무료 플랜은 제품 '+FREE_P+'개까지 등록할 수 있어요');tab='plan';render();return}
+ const tag=$('#fTag').value,sealed=$('#fSealed').checked,dr=addDraft,id=S.nextId++;
+ S.products.push({id,kind:['jar','dropper','bottle','tube'][id%4],c:PAL[id%5],brand:$('#fBrand').value.trim(),name:$('#fName').value.trim(),form:dr.form||'직접 등록',slot:$('#fSlot').value,tag,ings:dr.ings||(tag==='none'?'직접 등록한 제품':TAG[tag]+' 포함'),price:+$('#fPrice').value||0,idle:0,opened:sealed?0:Math.max(0,+$('#fOpened').value||0),sealed,pao:+$('#fPao').value||365,img:dr.img||''});
+ addDraft={img:'',form:'',ings:''};$('#addForm').reset();$('#fOpened').disabled=false;$('#obfRes').innerHTML='';drawDraft();$('#addDlg').close();render();toast('제품을 등록했어요')}
+const aiCard=()=>aiUp===true?`<div class="mb-4 flex items-center gap-2 rounded-2xl bg-emerald-50 text-emerald-700 text-sm font-semibold px-4 py-3"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>실시간 AI 연결됨 · 내 화장대 정보를 바탕으로 바로 답해요</div>`:gkey()?`<div class="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 text-emerald-700 text-sm font-semibold px-4 py-3"><span>Gemini AI 연결됨 (내 키) · 내 화장대 정보를 바탕으로 답해요</span><button data-act="gemx" class="text-xs underline shrink-0">연결 해제</button></div>`:`<details class="card mb-4"><summary class="cursor-pointer font-semibold text-sm">실시간 AI 연결하기 <span class="text-slate-500 font-normal">(선택)</span></summary><div class="mt-3 space-y-2"><p class="text-xs text-slate-500 leading-relaxed">서버(Vercel)에 AI 키를 설정해 두면 입력 없이 바로 AI가 답해요. 지금은 연결된 서버가 없어서 기본 답변 모드예요. 내 Google AI Studio 키를 입력해도 연결돼요. 키는 이 기기의 브라우저에만 저장되고, 질문과 화장대 정보는 답변을 만들기 위해 Google로 전송돼요.</p><div class="flex gap-2"><input id="gemKey" type="password" class="inp" placeholder="API 키" aria-label="Gemini API 키" autocomplete="off"><button data-act="gemsave" class="btn-p shrink-0">연결</button></div></div></details>`;
+let lm='login',lp='';
+const setErr=m=>{const e=$('#loginErr');if(e)e.textContent=m||''};
+const norm=e=>String(e||'').trim().toLowerCase(),canSubtle=()=>!!(window.crypto&&window.crypto.subtle);
+const rnd=()=>{const a=new Uint8Array(12);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<12;i++)a[i]=Math.random()*256;return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')};
+async function hashPw(pw,salt,alg){if(alg==='pbkdf2'){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256);return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+ let h=2166136261;const t=salt+pw;for(let r=0;r<2000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)}
+const usersGet=()=>{try{return JSON.parse(localStorage.getItem('sc_users'))||{}}catch(e){return{}}},usersSet=u=>{try{localStorage.setItem('sc_users',JSON.stringify(u))}catch(e){}};
+const TERMS={svc:'SkinClash 서비스 이용약관(예시) · 서비스는 화장품 성분 정보를 참고용으로 제공하며 피부과 진료를 대체하지 않습니다. 이용자는 본인 계정과 등록 정보를 직접 관리해야 합니다.',priv:'개인정보 수집·이용 안내(예시) · 수집 항목: 이름, 이메일, 등록한 화장품 정보. 이용 목적: 서비스 제공 및 맞춤 분석. 이 데모에서는 정보가 이 기기의 브라우저에만 저장됩니다.'};
+function renderLogin(){const miss=['kakao','naver','google'].filter(k=>!AUTH[k]).map(k=>KO[k]);
+ const top=(t,sub,back)=>`<div class="flex items-start justify-between gap-4 mb-5"><div>${back?'<button type="button" data-act="lmlogin" class="mb-3 inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold hover:bg-slate-50">← 뒤로</button>':''}<h3 id="loginTitle" class="text-lg font-bold">${t}</h3>${sub?`<p class="text-sm text-slate-500 mt-1">${sub}</p>`:''}</div><button type="button" data-act="loginx" class="w-9 h-9 shrink-0 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 text-xl leading-none grid place-items-center" aria-label="로그인 창 닫기">&times;</button></div>`;
+ const fld=(id,l,t,ph,ac)=>`<label class="block"><span class="block text-sm font-semibold mb-1.5">${l}</span><input id="${id}" type="${t}" class="inp" placeholder="${ph}" autocomplete="${ac||'off'}" required></label>`;
+ const err='<p id="loginErr" role="alert" class="text-sm text-rose-600 font-semibold min-h-[1.25rem]"></p>';
+ const ag=(id,t,k)=>`<div><div class="flex items-center justify-between gap-3"><label class="flex items-center gap-3 text-sm cursor-pointer flex-1"><input id="${id}" type="checkbox" class="ag w-4 h-4 accent-[#F0476F] shrink-0">${t}</label>${k?`<button type="button" data-act="terms" data-t="${k}" class="text-xs underline text-slate-500 shrink-0">보기</button>`:''}</div>${k?`<p id="terms-${k}" class="hidden text-xs text-slate-500 bg-slate-50 rounded-lg p-3 mt-2 leading-relaxed">${TERMS[k]}</p>`:''}</div>`;
+ let h='';
+ if(lm==='signup')h=top('회원가입','가입하면 나만의 화장대를 만들 수 있어요.',true)+`<form id="signupForm" class="space-y-4">${fld('suName','이름','text','홍길동','name')}${fld('suEmail','이메일','email','name@example.com','email')}${fld('suPw','비밀번호 (6자 이상)','password','','new-password')}<div class="rounded-2xl border border-slate-200 p-4 space-y-3"><label class="flex items-center gap-3 text-sm font-bold cursor-pointer"><input id="agAll" type="checkbox" class="w-4 h-4 accent-[#F0476F]">전체 동의</label>${ag('ag1','(필수) 서비스 이용약관','svc')}${ag('ag2','(필수) 개인정보 수집·이용','priv')}${ag('ag3','(선택) 이벤트·혜택 알림 수신','')}</div>${err}<button class="btn-p w-full !py-3.5">가입하기</button></form><p class="text-sm text-slate-500 mt-5">이미 계정이 있나요? <button type="button" data-act="lmlogin" class="font-semibold text-brand underline">로그인</button></p>`;
+ else if(lm==='sim')h=top(KO[lp]+' 로그인','',true)+`<div class="rounded-xl bg-amber-50 text-amber-800 text-xs p-3 leading-relaxed mb-4">발표용 시뮬레이션 화면이에요. 실제 ${KO[lp]} 계정 정보는 입력하지 마세요. 아무 번호와 비밀번호나 입력하면 로그인되고, 입력한 값은 저장되지 않아요.</div><form id="simForm" class="space-y-4">${fld('simId','전화번호 또는 아이디','text','예: 010-1234-5678','off')}${fld('simPw','비밀번호','password','아무거나 입력','off')}<button class="btn-p w-full !py-3.5">로그인</button></form>`;
+ else h=top('로그인','이메일로 로그인하거나 간편하게 시작해요.')+`<form id="loginForm" class="space-y-4">${fld('lgEmail','이메일','email','name@example.com','email')}${fld('lgPw','비밀번호','password','','current-password')}${err}<button class="btn-p w-full !py-3.5">로그인</button></form><p class="text-sm text-slate-500 text-center mt-4">계정이 없나요? <button type="button" data-act="lmsignup" class="font-semibold text-brand underline">회원가입</button></p><div class="flex items-center gap-3 text-xs text-slate-400 my-5"><span class="h-px flex-1 bg-slate-200"></span>또는<span class="h-px flex-1 bg-slate-200"></span></div>${socialButtons()}<button type="button" data-act="demo" class="btn-g w-full mt-3">박가은 데모 계정으로 체험하기</button>${miss.length?`<p class="text-xs text-slate-400 text-center mt-3">${miss.join('·')} 로그인은 키가 없어서 발표용 시뮬레이션으로 동작해요.</p>`:''}`;
+ $('#loginBody').innerHTML=h}
+function openLogin(mode,p){lm=mode||'login';lp=p||'';renderLogin();if(!$('#loginDlg').open)$('#loginDlg').showModal()}
+async function doSignup(){const name=$('#suName').value.trim(),email=norm($('#suEmail').value),pw=$('#suPw').value;
+ if(!name||!email){setErr('이름과 이메일을 입력해 주세요');return}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){setErr('이메일 형식이 올바르지 않아요');return}
+ if(pw.length<6){setErr('비밀번호는 6자 이상이어야 해요');return}
+ if(!$('#ag1').checked||!$('#ag2').checked){setErr('필수 약관에 동의해 주세요');return}
+ const us=usersGet();if(us[email]){setErr('이미 가입된 이메일이에요. 로그인해 주세요');return}
+ const alg=canSubtle()?'pbkdf2':'fnv',salt=rnd();us[email]={name,salt,alg,hash:await hashPw(pw,salt,alg),mk:$('#ag3').checked,at:Date.now()};usersSet(us);
+ signIn({uid:'email_'+email,name,email,provider:'email'});toast('회원가입이 완료됐어요. 환영해요!')}
+async function doLogin(){const email=norm($('#lgEmail').value),pw=$('#lgPw').value,u=usersGet()[email];
+ if(!u){setErr('가입되지 않은 이메일이에요. 회원가입을 먼저 해 주세요');return}
+ if(u.alg==='pbkdf2'&&!canSubtle()){setErr('이 주소에서는 로그인할 수 없어요. https 또는 localhost 주소에서 열어 주세요');return}
+ if(await hashPw(pw,u.salt,u.alg)!==u.hash){setErr('이메일 또는 비밀번호가 맞지 않아요');return}
+ signIn({uid:'email_'+email,name:u.name,email,provider:'email'})}
+function doSim(){const id=$('#simId').value.trim();if(!id||!$('#simPw').value)return;$('#simPw').value='';
+ const dg=id.replace(/\D/g,''),nm=dg.length>=4?KO[lp]+' '+dg.slice(-4):id.slice(0,12);let h=5381;for(const ch of id)h=((h<<5)+h+ch.charCodeAt(0))>>>0;
+ signIn({uid:'sim_'+lp+'_'+h.toString(36),name:nm,provider:lp,sim:true})}
 const TITLES=Object.fromEntries(NAV.map(n=>[n[0],n[1]]));
 const CHAT=[
 ['레티놀이랑 수분크림 섞어도 돼요?',/섞/,'처음엔 수분크림을 먼저 바르거나 1:1로 섞어 바르는 "샌드위치법"이 자극을 줄여줘요.'],
@@ -420,13 +545,14 @@ const answer=q=>{const a=[...DYN,...CHAT],c=a.find(x=>x[0]===q)||a.find(x=>x[1].
 
 function render(){
  document.documentElement.classList.toggle('dark',!!S.dark);
- const ov=$('#onb'),show=!S.onboarded||ob.open;ov.classList.toggle('hidden',!show);if(show)ov.innerHTML=onbHTML();
- $('#view').innerHTML=V[tab]();$('#uskin').textContent=S.skin?S.skin+' 피부':'피부 타입 설정하기';
- $('#upsell').innerHTML=S.sub.plan==='free'?'<button data-tab="plan" class="mb-3 w-full text-left rounded-2xl bg-gradient-to-br from-brand to-[#FF9A62] text-white p-4 hover:opacity-95 transition"><p class="text-xs text-white/80">PLUS</p><p class="font-bold text-sm mt-0.5">제품·챗봇 무제한</p><p class="text-xs text-white/90 mt-1">7일 무료 체험 →</p></button>':'<p class="mb-3 px-1 text-xs font-semibold text-brand">Plus 이용 중</p>';$('#title').textContent=TITLES[tab];$('#uname').textContent=S.name;$('#avatar').textContent=S.name[0];
- const cnt={vanity:S.products.length,conflict:confAll().length,expiry:expiring().length};
+ const ov=$('#onb'),show=(SES&&!S.onboarded)||ob.open;ov.classList.toggle('hidden',!show);if(show)ov.innerHTML=onbHTML();
+ {const gg=grp(tab);if(gg)GL[gg[0]]=tab}
+ $('#view').innerHTML=subnav()+(gated()?gateHTML():V[tab]());$('#uskin').textContent=!SES?'내 화장대를 만들어보세요':S.skin?S.skin+' 피부':'피부 타입 설정하기';
+ $('#upsell').innerHTML=!SES?'':S.sub.plan==='free'?'<button data-tab="plan" class="mb-3 w-full text-left rounded-2xl bg-gradient-to-br from-brand to-[#FF9A62] text-white p-4 hover:opacity-95 transition"><p class="text-xs text-white/80">PLUS</p><p class="font-bold text-sm mt-0.5">제품·챗봇 무제한</p><p class="text-xs text-white/90 mt-1">7일 무료 체험 →</p></button>':'<p class="mb-3 px-1 text-xs font-semibold text-brand">Plus 이용 중</p>';$('#title').textContent=TITLES[tab];$('#uname').textContent=SES?S.name:'로그인하세요';$('#avatar').textContent=SES?S.name[0]:'?';$('#profBtn').dataset.act=SES?'onb':'openLogin';
+ const cnt=SES?{vanity:S.products.length,conflict:confAll().length,expiry:expiring().length}:{};
  $('#nav').innerHTML=NAV.map(n=>`<button data-tab="${n[0]}" ${tab===n[0]?'aria-current="page"':''} class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition ${tab===n[0]?'bg-brand/10 text-brand font-bold':'text-slate-600 font-medium hover:bg-slate-100'}">${ic(n[2],'w-[18px] h-[18px]')}<span class="flex-1 text-left">${n[1]}</span>${cnt[n[0]]?`<span class="text-xs font-bold ${n[0]==='conflict'?'text-rose-500':n[0]==='expiry'?'text-amber-600':'text-slate-400'}">${cnt[n[0]]}</span>`:''}</button>`).join('');
- $('#tabbar').innerHTML=NAV.map(n=>`<button data-tab="${n[0]}" ${tab===n[0]?'aria-current="page"':''} class="relative flex-1 min-w-[4.5rem] py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold transition ${tab===n[0]?'text-brand':'text-slate-400'}">${tab===n[0]?'<span class="absolute top-0 inset-x-5 h-0.5 rounded-full bg-brand"></span>':''}${ic(n[2],'w-5 h-5')}${n[3]}${cnt[n[0]]&&n[0]!=='vanity'?`<span class="absolute top-1.5 right-4 w-2 h-2 rounded-full ${n[0]==='conflict'?'bg-rose-500':'bg-amber-500'}" aria-hidden="true"></span>`:''}</button>`).join('');
- $('#hdr').innerHTML=`<button data-tab="plan" class="pill hidden sm:inline-flex ${S.sub.plan==='free'?'bg-slate-100 text-slate-600':'bg-brand text-white'}">${S.sub.plan==='free'?'FREE':'PLUS'}</button><button data-act="theme" class="btn-g !px-3 !py-2" aria-label="다크 모드 전환">${ic(S.dark?'sun':'moon','w-4 h-4')}</button>`+(S.user?`<span class="hidden sm:flex items-center gap-2 text-sm font-semibold"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>${esc(S.name)}</span><button data-act="logout" class="btn-g !py-2">로그아웃</button>`:`<button data-act="openLogin" class="btn-g !py-2">로그인</button>`)+`<button data-act="ocr" class="btn-p !py-2">${ic('plus','w-4 h-4')}<span class="hidden sm:inline">화장품 등록 / OCR</span><span class="sm:hidden">등록</span></button>`;
+ $('#tabbar').innerHTML=GR.map(g=>{const on=g[3].includes(tab),dot=SES&&g[0]==='vanity'&&(confAll().length||expiring().length);return `<button data-tab="${GL[g[0]]||g[3][0]}" ${on?'aria-current="page"':''} class="relative flex-1 py-2 flex flex-col items-center gap-0.5 text-[11px] font-semibold transition ${on?'text-brand':'text-slate-400'}">${on?'<span class="absolute top-0 inset-x-6 h-0.5 rounded-full bg-brand"></span>':''}${ic(g[2],'w-6 h-6')}${g[1]}${dot?'<span class="absolute top-1.5 right-[28%] w-2 h-2 rounded-full bg-rose-500" aria-hidden="true"></span>':''}</button>`}).join('');
+ $('#hdr').innerHTML=(SES?`<button data-tab="plan" class="pill hidden sm:inline-flex ${S.sub.plan==='free'?'bg-slate-100 text-slate-600':'bg-brand text-white'}">${S.sub.plan==='free'?'FREE':'PLUS'}</button>`:'')+`<button data-act="theme" class="btn-g !px-3 !py-2" aria-label="다크 모드 전환">${ic(S.dark?'sun':'moon','w-4 h-4')}</button>`+(SES?`<span class="hidden lg:flex items-center gap-2 text-sm font-semibold"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>${esc(S.name)}</span><button data-act="logout" class="btn-g !py-2 hidden lg:inline-flex">로그아웃</button>`:`<button data-act="openLogin" class="btn-g !py-2 hidden sm:inline-flex">로그인</button>`)+`<button data-act="ocr" class="btn-p !py-2 !px-3 sm:!px-4" aria-label="화장품 등록">${ic('camera','w-4 h-4')}<span class="hidden sm:inline">화장품 등록 / 촬영</span></button>`;
  if(hop){const p=$('#pet');if(p){p.classList.add('hop')}hop=false}
  const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight;
  const ta=$('#tabbar [aria-current]');if(ta&&ta.scrollIntoView)ta.scrollIntoView({inline:'center',block:'nearest'});
@@ -434,10 +560,11 @@ function render(){
  if(tab!==lastTab){lastTab=tab;if(tab==='pet')hideCam();else maybeCam()}
  save();
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act],[data-use],[data-del],[data-w],[data-q],[data-ot],[data-oc],[data-ps],[data-pc],[data-pa],[data-bill],[data-social],[data-sf],[data-sel],[data-undo]');if(!t)return;const d=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act],[data-use],[data-del],[data-w],[data-q],[data-ot],[data-oc],[data-ps],[data-pc],[data-pa],[data-bill],[data-social],[data-sf],[data-sel],[data-undo],[data-obf]');if(!t)return;const d=t.dataset;
  if(d.tab){tab=d.tab;if(tab==='weather'||tab==='pet')maybeWx();render();scrollTo(0,0)}
  else if(d.pa!==undefined){const k=d.pa,p=S.pet;if(!k)p.acc='';else if(p.owned.includes(k)||S.sub.plan!=='free')p.acc=p.acc===k?'':k;else if(p.stars>=ACC[k][1]){p.stars-=ACC[k][1];p.owned.push(k);p.acc=k;toast(ACC[k][0]+'을(를) 샀어요!')}else toast('별이 부족해요. 루틴을 완료하면 별을 받아요');hop=true;render()}
- else if(d.social){S.user=true;S.provider=d.social;$('#loginDlg').close();render();toast(d.social+' 계정으로 로그인했어요 (데모)')}
+ else if(d.social){socialStart(d.social)}
+ else if(d.obf!==undefined){const p=obfList[+d.obf];if(p){$('#fName').value=p.product_name||'';$('#fBrand').value=(p.brands||'').split(',')[0];const ing=p.ingredients_text||'';$('#fTag').value=tagOf(ing);addDraft.img=p.image_front_small_url||'';addDraft.ings=ing.slice(0,120);addDraft.form='';drawDraft();$('#obfRes').innerHTML=''}}
  else if(d.sf){slF=d.sf;render()}
  else if(d.sel){const id=+d.sel,i=sel.indexOf(id);if(i>-1)sel.splice(i,1);else sel.push(id);render()}
  else if(d.undo!==undefined){const a=(S.archive||[])[+d.undo];if(a){S.products.push(a.p);S.archive.splice(+d.undo,1);toast('화장대로 되돌렸어요')}render()}
@@ -448,10 +575,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
  else if(d.ot){ob.type=d.ot;render()}
  else if(d.oc){const i=ob.cs.indexOf(d.oc);if(i>-1)ob.cs.splice(i,1);else ob.cs.push(d.oc);render()}
  else if(d.q){ask(d.q)}
- else if(d.use){const id=+d.use,p=S.products.find(x=>x.id===id),i=S.today.indexOf(id);if(i>-1)S.today.splice(i,1);else{S.today.push(id);p.idle=0}hop=true;render()}
+ else if(d.use){const id=+d.use,p=S.products.find(x=>x.id===id),i=S.today.indexOf(id);if(i>-1)S.today.splice(i,1);else{S.today.push(id);p.idle=0;if(p.sealed){p.sealed=false;p.opened=0}}hop=true;render()}
  else if(d.del){const id=+d.del;S.products=S.products.filter(p=>p.id!==id);S.today=S.today.filter(x=>x!==id);render()}
  else switch(d.act){
-  case'theme':S.dark=!S.dark;render();break;
+  case'theme':S.dark=!S.dark;try{localStorage.setItem('sc_dark',S.dark)}catch(e){}render();break;
   case'onb':ob={open:true,step:0,type:S.skin,cs:[...S.concerns],name:S.name.replace(/님$/,'')};render();break;
   case'oclose':ob.open=false;render();break;
   case'onext':ob.step++;render();break;
@@ -469,34 +596,54 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   case'subcancel2':cancelAsk=false;S.sub={plan:'free',bill:'month'};render();toast('구독을 해지했어요');break;
   case'selsleep':sel=sleeping().map(p=>p.id);render();break;
   case'selclear':sel=[];render();break;
-  case'sluse':{const k=sel.length;S.products.forEach(p=>{if(sel.includes(p.id)){p.idle=0;if(!S.today.includes(p.id))S.today.push(p.id)}});sel=[];render();toast(k+'개를 오늘 사용한 걸로 기록했어요');break}
+  case'sluse':{const k=sel.length;S.products.forEach(p=>{if(sel.includes(p.id)){p.idle=0;if(p.sealed){p.sealed=false;p.opened=0}if(!S.today.includes(p.id))S.today.push(p.id)}});sel=[];render();toast(k+'개를 오늘 사용한 걸로 기록했어요');break}
   case'slsell':case'slshare':case'sltrash':{const how={slsell:'sell',slshare:'share',sltrash:'trash'}[d.act],mv=S.products.filter(p=>sel.includes(p.id));if(!mv.length)break;S.archive=(S.archive||[]).concat(mv.map(p=>({p:{...p},how,at:Date.now()})));S.products=S.products.filter(p=>!sel.includes(p.id));S.today=S.today.filter(x=>!sel.includes(x));const est=how==='sell'?mv.reduce((a,p)=>a+Math.round(p.price*.4/100)*100,0):0;sel=[];render();toast(mv.length+'개를 '+{sell:'중고 판매로',share:'나눔으로',trash:'버리기로'}[how]+' 정리했어요'+(est?' · 예상 '+won(est):''));break}
+  case'lmlogin':lm='login';renderLogin();break;
+  case'lmsignup':lm='signup';renderLogin();break;
+  case'terms':{const el=document.getElementById('terms-'+d.t);if(el)el.classList.toggle('hidden');break}
   case'say':S.sayI=(S.sayI||0)+1;hop=true;render();break;
   case'wxr':WXD=null;wxErr=false;loadWx();render();break;
-  case'openAdd':$('#addDlg').showModal();break;
-  case'openLogin':$('#loginDlg').showModal();break;
-  case'close':$('#addDlg').close();break;
-  case'ocr':toast('카메라 OCR 스캔은 준비 중이에요');break;
-  case'demo':S.user=true;S.name='박가은님';$('#loginDlg').close();render();toast('박가은 데모 계정으로 로그인했어요');break;
-  case'logout':S.user=false;render();break;
+  case'openAdd':if(!SES){openLogin();break}drawDraft();$('#addDlg').showModal();break;
+  case'openLogin':openLogin();break;
+  case'close':addDraft={img:'',form:'',ings:''};$('#addForm').reset();$('#fOpened').disabled=false;drawDraft();$('#addDlg').close();break;
+  case'ocr':if(!SES){openLogin();toast('로그인 후 등록할 수 있어요');break}camOpen();break;
+  case'camskip':camStop();$('#camDlg').close();drawDraft();if(!$('#addDlg').open)$('#addDlg').showModal();break;
+  case'camclose':camStop();$('#camDlg').close();break;
+  case'shutter':{const v=$('#camVideo');if(!v.videoWidth){toast('카메라가 아직 준비되지 않았어요');break}shot=snap(v,v.videoWidth,v.videoHeight);camShow(true);break}
+  case'retake':shot='';camShow(false);break;
+  case'useshot':{camStop();$('#camDlg').close();addDraft.img=shot;if(!$('#addDlg').open)$('#addDlg').showModal();drawDraft();if(aiUp===true||gkey())aiFill(shot);break}
+  case'photodel':addDraft.img='';drawDraft();break;
+  case'obfgo':{const q=$('#obfQ').value.trim();if(!q)break;$('#obfRes').innerHTML='<li class="text-xs text-slate-500">검색 중…</li>';obfSearch(q).then(l=>{obfList=l;$('#obfRes').innerHTML=l.length?l.map((p,i)=>`<li><button type="button" data-obf="${i}" class="w-full flex items-center gap-3 rounded-xl bg-slate-50 p-2.5 text-left">${p.image_front_small_url?`<img src="${esc(p.image_front_small_url)}" alt="" class="w-10 h-10 rounded-lg object-cover bg-white">`:''}<span class="min-w-0"><span class="block text-sm font-semibold truncate">${esc(p.product_name)}</span><span class="block text-xs text-slate-500 truncate">${esc(p.brands||'')}</span></span></button></li>`).join(''):'<li class="text-xs text-slate-500">검색 결과가 없어요.</li>'}).catch(()=>{$('#obfRes').innerHTML='<li class="text-xs text-rose-600">검색에 실패했어요. 잠시 후 다시 시도해 주세요.</li>'});break}
+  case'gemsave':{const k=($('#gemKey')||{}).value;if(!k||!k.trim()){toast('API 키를 입력해 주세요');break}try{localStorage.setItem('sc_gemini',k.trim())}catch(e){}render();toast('Gemini AI가 연결됐어요');break}
+  case'gemx':try{localStorage.removeItem('sc_gemini')}catch(e){}render();toast('AI 연결을 해제했어요');break;
+  case'demo':signIn({uid:'demo',name:'박가은',provider:'demo'});break;
+  case'logout':signOut();break;
   case'done':if(!S.today.length){toast('오늘 쓴 제품을 먼저 선택해 주세요');break}
    if(confToday().length){S.hadConflict=true;S.streak=0;S.acne=3;toast('충돌 조합으로 연속 기록이 끊겼어요')}else{S.streak++;S.pet.stars+=10;toast('루틴 완료! 연속 '+S.streak+'일째 · 별 +10')}
    {const b=stg(S.days);S.missed=0;S.days++;if(stg(S.days)>b){const nm=S.pet.name,g=STG[stg(S.days)][1];setTimeout(()=>toast(nm+', \''+g+'\' 단계로 성장했어요!'),1900)}}S.lastDone=true;hop=true;render();break;
   case'next':if(!S.lastDone){S.streak=0;S.missed=(S.missed||0)+1}else S.missed=0;S.acne=Math.max(0,(S.acne||0)-1);S.products.forEach(p=>{p.idle=S.today.includes(p.id)?1:p.idle+1;p.opened++});S.today=[];S.lastDone=false;render();toast('하루가 지났어요');break;
-  case'reset':S={...demo(),pet:S.pet,dark:S.dark,onboarded:true,skin:S.skin,concerns:S.concerns,name:S.name,user:S.user};render();toast('데모 데이터로 초기화했어요');break;
+  case'reset':S={...(SES&&SES.uid==='demo'?demo():fresh(S.name)),pet:S.pet,dark:S.dark,onboarded:true,skin:S.skin,concerns:S.concerns,name:S.name,user:!!SES,sub:S.sub};render();toast(SES&&SES.uid==='demo'?'데모 데이터로 초기화했어요':'기록을 초기화했어요');break;
   case'share':{const t=`내 화장대에는 ${won(sleepSum())}어치가 잠들어 있대요 😱 (${sleeping().length}개 방치) - SkinClash`;
    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('복사했어요!')).catch(()=>prompt('아래 문구를 복사하세요',t));break}
  }});
 document.addEventListener('click',e=>{if(e.target.tagName==='DIALOG')e.target.close()});
-document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.idle;if(id===undefined)return;const p=S.products.find(x=>x.id===+id);if(p){p.idle=+e.target.value;render();toast('마지막 사용 시기를 바꿨어요')}});
+document.addEventListener('change',e=>{if(e.target.id==='agAll'){document.querySelectorAll('#signupForm .ag').forEach(c=>c.checked=e.target.checked);return}
+ if(e.target.classList&&e.target.classList.contains('ag')){const a=document.getElementById('agAll');if(a)a.checked=[...document.querySelectorAll('#signupForm .ag')].every(c=>c.checked)}
+ if(e.target.id==='fSealed'){$('#fOpened').disabled=e.target.checked;if(e.target.checked)$('#fOpened').value=''}
+ if((e.target.id==='camFile'||e.target.id==='camFile2')&&e.target.files&&e.target.files[0]){const f=e.target.files[0],im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{shot=snap(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u);camShow(true)};im.onerror=()=>toast('사진을 불러오지 못했어요');im.src=u;e.target.value='';return}
+ const id=e.target.dataset&&e.target.dataset.idle;if(id===undefined)return;const p=S.products.find(x=>x.id===+id);if(p){p.idle=+e.target.value;render();toast('마지막 사용 시기를 바꿨어요')}});
 document.addEventListener('input',e=>{if(e.target.id==='obName')ob.name=e.target.value;if(e.target.id==='petName'){S.pet.name=e.target.value.slice(0,8)||'몽실이';save()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
  if(f==='payForm'){const pm=($('input[name=pm]:checked')||{}).value;S.sub={plan:'plus',bill:S.billV,pm,trial:Date.now()+7*864e5};$('#payDlg').close();render();toast('Plus 구독이 시작됐어요! 7일 무료 체험 중이에요');}
- if(f==='addForm'){if(S.sub.plan==='free'&&S.products.length>=FREE_P){$('#addDlg').close();toast('무료 플랜은 제품 '+FREE_P+'개까지 등록할 수 있어요');tab='plan';render();return}const tag=$('#fTag').value;S.products.push({id:S.nextId++,kind:['jar','dropper','bottle','tube'][S.nextId%4],c:PAL[S.nextId%5],brand:'',name:$('#fName').value.trim(),form:'직접 등록',slot:$('#fSlot').value,tag,ings:tag==='none'?'직접 등록한 제품':TAG[tag]+' 포함',price:+$('#fPrice').value,idle:0,opened:Math.max(0,+$('#fOpened').value||0),pao:+$('#fPao').value||365});e.target.reset();$('#addDlg').close();render();toast('제품을 등록했어요')}
- if(f==='loginForm'){S.user=true;S.name=($('#lEmail').value.split('@')[0]||'사용자')+'님';$('#loginDlg').close();render();toast('로그인했어요')}
+ if(f==='addForm'){addProduct()}
+ if(f==='loginForm')doLogin();
+ if(f==='signupForm')doSignup();
+ if(f==='simForm')doSim();
  if(f==='chatForm'){const q=$('#chatIn').value.trim();if(!q)return;ask(q)}
 });
 render();
+$('#camDlg').addEventListener('close',camStop);
+authBoot();
 </script>
 </body>
 </html>
